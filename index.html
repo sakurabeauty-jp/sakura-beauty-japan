@@ -1844,6 +1844,7 @@
 
       els.searchInput.addEventListener("input",function(){
         state.query = els.searchInput.value;
+        if(state.query){ state.category = "all"; renderChips(); }
         renderProducts();
       });
       els.sortSelect.addEventListener("change",function(){
