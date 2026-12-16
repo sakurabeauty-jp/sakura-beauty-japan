@@ -1524,7 +1524,7 @@
         return '' +
           '<article class="product-card" data-product-card="' + escapeHtml(product.code) + '">' +
             '<button class="product-media" type="button" data-details="' + escapeHtml(product.code) + '" aria-label="عرض تفاصيل ' + escapeHtml(product.ar) + '">' +
-              '<img src="assets/products/' + escapeHtml(product.code) + '.jpg" alt="' + escapeHtml(product.ar) + ' — ' + escapeHtml(product.en) + '" width="640" height="640" loading="lazy" />' +
+              '<img src="' + PRODUCT_IMAGES[product.code] + '" alt="' + escapeHtml(product.ar) + ' — ' + escapeHtml(product.en) + '" width="640" height="640" loading="lazy" />' +
               '<span class="code-badge">' + escapeHtml(product.code) + '</span>' +
               (product.featured ? '<span class="featured-badge">منتج بطل</span>' : '') +
             '</button>' +
@@ -1680,7 +1680,7 @@
             var product = productByCode(code);
             html += '' +
               '<article class="cart-item">' +
-                '<img src="assets/products/' + escapeHtml(code) + '.jpg" alt="' + escapeHtml(product.ar) + '" width="160" height="160" loading="lazy" />' +
+                '<img src="' + PRODUCT_IMAGES[code] + '" alt="' + escapeHtml(product.ar) + '" width="160" height="160" loading="lazy" />' +
                 '<div>' +
                   '<span class="code">' + escapeHtml(code) + '</span>' +
                   '<h3>' + escapeHtml(product.ar) + '</h3>' +
