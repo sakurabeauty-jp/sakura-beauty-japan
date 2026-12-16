@@ -77,7 +77,7 @@
     .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:max-content}
     .brand-mark{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid var(--gold);box-shadow:0 0 0 4px rgba(201,162,75,.10)}
     .brand-copy{line-height:1.25}
-    .brand-copy strong{display:block;font-family:"Noto Kufi Arabic",sans-serif;font-size:1.08rem;color:var(--cream)}
+    .brand-copy strong{display:block;font-family:sans-serif;font-size:1.08rem;color:var(--cream)}
     .brand-copy span{display:block;font-size:.68rem;color:var(--gold-2);font-weight:600}
     .main-nav{display:flex;align-items:center;gap:4px;margin-inline-start:auto}
     .main-nav a{padding:10px 11px;border-radius:999px;text-decoration:none;color:var(--cream-2);font-size:.94rem;font-weight:600;white-space:nowrap}
@@ -112,7 +112,7 @@
     .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold-2);font-weight:800;font-size:.9rem;margin-bottom:18px}
     .eyebrow::before,.eyebrow::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
     .eyebrow::after{background:linear-gradient(90deg,var(--gold),transparent)}
-    h1,h2,h3{font-family:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;line-height:1.45;margin:0}
+    h1,h2,h3{font-family:"IBM Plex Sans Arabic",sans-serif;line-height:1.45;margin:0}
     h1{font-size:clamp(2.35rem,5.4vw,4.65rem);font-weight:800;letter-spacing:-.02em}
     h1 .line-gold{display:block;background:linear-gradient(120deg,#f4dc9b,var(--gold) 58%,#9a742c);-webkit-background-clip:text;background-clip:text;color:transparent}
     .hero-lead{font-size:clamp(1.05rem,1.7vw,1.28rem);color:var(--cream-2);max-width:680px;margin:22px 0 0}
@@ -123,7 +123,7 @@
     .check{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:rgba(201,162,75,.16);color:var(--gold-2);flex:0 0 auto}
     .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:34px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--line-soft)}
     .hero-stats div{background:rgba(20,17,13,.82);padding:18px}
-    .hero-stats strong{display:block;font-family:"Noto Kufi Arabic",sans-serif;font-size:1.55rem;color:var(--gold-2);line-height:1.3}
+    .hero-stats strong{display:block;font-family:sans-serif;font-size:1.55rem;color:var(--gold-2);line-height:1.3}
     .hero-stats span{color:var(--muted);font-size:.9rem}
     .hero-visual{position:relative;min-height:610px}
     .emblem-frame{
@@ -147,7 +147,7 @@
       position:absolute;top:28px;left:0;z-index:3;background:rgba(8,7,6,.88);border:1px solid var(--line);border-radius:18px;
       padding:12px 16px;box-shadow:var(--shadow);backdrop-filter:blur(12px);line-height:1.45;
     }
-    .hero-badge strong{display:block;color:var(--gold-2);font-family:"Noto Kufi Arabic",sans-serif}
+    .hero-badge strong{display:block;color:var(--gold-2);font-family:sans-serif}
     .hero-badge span{font-size:.86rem;color:var(--cream-2)}
 
     section{padding:72px 0;position:relative}
@@ -198,7 +198,7 @@
     .featured-badge{position:absolute;top:12px;inset-inline-end:12px;background:var(--gold);color:#1b1205;border-radius:999px;padding:4px 10px;font-size:.76rem;font-weight:800}
     .product-body{padding:18px;display:flex;flex-direction:column;gap:7px;flex:1}
     .product-cat{color:var(--gold-2);font-size:.82rem;font-weight:800}
-    .product-name{font-family:"Noto Kufi Arabic",sans-serif;font-size:1.02rem;font-weight:700;line-height:1.65;min-height:3.3em}
+    .product-name{font-family:sans-serif;font-size:1.02rem;font-weight:700;line-height:1.65;min-height:3.3em}
     .product-en{direction:ltr;text-align:right;color:var(--muted);font-size:.83rem;line-height:1.55;min-height:2.6em;unicode-bidi:plaintext}
     .product-benefit{color:var(--cream-2);font-size:.92rem;margin:0;flex:1}
     .product-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line-soft);padding-top:12px;margin-top:8px;color:var(--muted);font-size:.84rem}
@@ -270,7 +270,7 @@
     /* FAQ / contact */
     .faq-list{display:grid;gap:12px;max-width:920px;margin-inline:auto}
     details{border:1px solid var(--line-soft);border-radius:20px;background:var(--panel);overflow:hidden}
-    summary{min-height:58px;padding:16px 22px;cursor:pointer;font-family:"Noto Kufi Arabic",sans-serif;font-weight:700;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    summary{min-height:58px;padding:16px 22px;cursor:pointer;font-family:sans-serif;font-weight:700;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
     summary::-webkit-details-marker{display:none}
     summary::after{content:"+";color:var(--gold-2);font-size:1.5rem;line-height:1}
     details[open] summary::after{content:"−"}
@@ -294,7 +294,7 @@
     .footer-grid{display:flex;justify-content:space-between;gap:28px;align-items:flex-start}
     .footer-brand{display:flex;gap:14px;align-items:center}
     .footer-brand img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
-    .footer-brand strong{display:block;font-family:"Noto Kufi Arabic",sans-serif}
+    .footer-brand strong{display:block;font-family:sans-serif}
     .footer-brand span{color:var(--muted);font-size:.9rem}
     .footer-note{color:var(--muted);max-width:560px;margin:0;font-size:.92rem}
     .footer-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px}
@@ -333,7 +333,7 @@
     .remove-btn{min-height:42px;border:0;background:transparent;color:var(--danger);font-weight:700;padding:8px}
     .item-note{width:100%;margin-top:9px;min-height:42px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--cream);padding:8px 11px}
     .cart-empty{text-align:center;border:1px dashed rgba(232,201,126,.4);border-radius:20px;padding:34px 20px;color:var(--muted)}
-    .cart-empty strong{display:block;color:var(--cream);font-family:"Noto Kufi Arabic",sans-serif;font-size:1.1rem;margin-bottom:6px}
+    .cart-empty strong{display:block;color:var(--cream);font-family:sans-serif;font-size:1.1rem;margin-bottom:6px}
     .form-grid{display:grid;gap:14px;margin-top:24px}
     .form-grid label{display:grid;gap:7px;font-weight:700;color:var(--cream-2)}
     .form-grid small{color:var(--muted);font-weight:400}
@@ -490,9 +490,9 @@
       92%{opacity:.55}
       100%{transform:translate3d(2vw,104vh,0) rotate(360deg);opacity:0}
     }
-    h1{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:clamp(2.7rem,4.7vw,4.25rem);line-height:1.42;font-weight:700;letter-spacing:0;text-shadow:0 6px 34px rgba(0,0,0,.55)}
+    h1{font-family:"Amiri",serif;font-size:clamp(2.7rem,4.7vw,4.25rem);line-height:1.42;font-weight:700;letter-spacing:0;text-shadow:0 6px 34px rgba(0,0,0,.55)}
     h1 .line-gold{padding-bottom:.08em}
-    .section-head h2,.contact-panel h2{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:clamp(2.05rem,3.7vw,3.1rem);line-height:1.45;font-weight:700}
+    .section-head h2,.contact-panel h2{font-family:"Amiri",serif;font-size:clamp(2.05rem,3.7vw,3.1rem);line-height:1.45;font-weight:700}
     .hero-lead{text-shadow:0 2px 16px rgba(0,0,0,.7)}
     .hero-proof li{background:rgba(10,8,6,.55);backdrop-filter:blur(10px);border-color:rgba(232,201,126,.28)}
     .hero-stats{background:rgba(232,201,126,.22);backdrop-filter:blur(12px)}
@@ -507,7 +507,7 @@
     .show-slide img{flex:1;min-height:0;width:100%;object-fit:contain;padding:64px 54px 4px;mix-blend-mode:multiply}
     .show-caption{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 30px 30px}
     .show-code{color:#8f6d27;font-weight:800;letter-spacing:.16em;font-size:.8rem;direction:ltr}
-    .show-caption strong{font-family:"Noto Kufi Arabic",sans-serif;font-size:1.28rem;line-height:1.6}
+    .show-caption strong{font-family:sans-serif;font-size:1.28rem;line-height:1.6}
     .show-benefit{color:#6d5a38;font-size:.94rem;line-height:1.65}
     .show-thumbs{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
     .show-thumb{width:66px;height:66px;border-radius:18px;border:1px solid rgba(232,201,126,.45);background:rgba(247,236,212,.96);padding:6px;box-shadow:0 16px 36px rgba(0,0,0,.45);transition:transform .2s ease,border-color .2s ease}
@@ -617,7 +617,7 @@
     .topbar{background:#050505;font-size:.82rem;letter-spacing:.02em}
     .site-header{background:rgba(5,5,5,.74);backdrop-filter:blur(22px) saturate(1.2)}
     .brand-mark{width:46px;height:46px}
-    .brand-copy strong{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.22rem}
+    .brand-copy strong{font-family:"Amiri",serif;font-size:1.22rem}
     .brand-copy span{letter-spacing:.28em}
     .main-nav a{font-size:.93rem;padding:10px 12px;border-radius:3px}
     .icon-btn,.cart-btn{border-radius:3px;height:44px}
@@ -673,7 +673,7 @@
     .collection-tile.tile-hair,.collection-tile.tile-makeup{grid-column:span 2}
     .tile-info{position:absolute;inset-inline:0;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:38px 22px 18px;background:linear-gradient(180deg,transparent,rgba(5,5,5,.88) 58%);color:var(--cream)}
     .tile-info small{display:block;font-family:"Marcellus",Georgia,serif;letter-spacing:.3em;font-size:.68rem;color:var(--gold-2);direction:ltr;text-align:right}
-    .tile-info strong{display:block;font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.5rem;line-height:1.45}
+    .tile-info strong{display:block;font-family:"Amiri",serif;font-size:1.5rem;line-height:1.45}
     .tile-skin .tile-info strong{font-size:1.9rem}
     .tile-meta{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--cream-2);font-size:.88rem;font-weight:700}
     .tile-arrow{width:38px;height:38px;border:1px solid rgba(230,200,135,.6);border-radius:50%;display:grid;place-items:center;color:var(--gold-2);transition:background .2s,color .2s}
@@ -685,13 +685,13 @@
     .mode-grid .mode-card:nth-child(2)::after{content:"02"}
     .mode-icon{border-radius:4px}
     .mode-state{border-radius:3px}
-    .mode-card h3{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.85rem}
+    .mode-card h3{font-family:"Amiri",serif;font-size:1.85rem}
 
     .product-card{border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008)),#0b0908}
     .product-media{aspect-ratio:1/1.06}
     .product-media::after{border-radius:3px}
     .code-badge,.featured-badge{border-radius:2px}
-    .product-name{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.18rem;font-weight:700}
+    .product-name{font-family:"Amiri",serif;font-size:1.18rem;font-weight:700}
     .featured-grid .product-card:nth-child(-n+2) .product-name{font-size:1.45rem}
     .moq-note{border-radius:3px}
     .add-btn,.details-btn{border-radius:3px;min-height:48px}
@@ -708,7 +708,7 @@
     .story-band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to left,rgba(5,5,5,.88) 0%,rgba(5,5,5,.55) 46%,rgba(5,5,5,.08) 78%),linear-gradient(180deg,rgba(5,5,5,.5),transparent 30%,transparent 55%,rgba(5,5,5,.88))}
     .story-inner{padding:110px 0 64px;width:min(1320px,calc(100% - 48px));margin-inline:auto}
     .story-copy{max-width:680px}
-    .story-copy h2{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:clamp(2.4rem,4.6vw,4rem);line-height:1.4;font-weight:700}
+    .story-copy h2{font-family:"Amiri",serif;font-size:clamp(2.4rem,4.6vw,4rem);line-height:1.4;font-weight:700}
     .story-copy h2 .line-gold{display:block;background:linear-gradient(120deg,#f4dc9b,var(--gold) 58%,#9a742c);-webkit-background-clip:text;background-clip:text;color:transparent}
     .story-copy p{color:var(--cream-2);font-size:1.08rem;max-width:600px}
     .story-destinations{color:var(--gold-2);font-weight:700;border-top:1px solid var(--line);padding-top:18px;margin-top:26px;max-width:620px}
@@ -722,13 +722,13 @@
     .step{border-radius:6px;padding:30px}
     .step::before{font-family:"Marcellus",Georgia,serif}
     .step-icon{border-radius:4px}
-    .step h3{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.35rem}
+    .step h3{font-family:"Amiri",serif;font-size:1.35rem}
     .service-panel,.notice-panel,.catalog-card,.contact-panel,.qr-panel{border-radius:6px}
-    .service-panel h3,.catalog-card h3{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.8rem}
+    .service-panel h3,.catalog-card h3{font-family:"Amiri",serif;font-size:1.8rem}
     .catalog-cover{border-radius:3px;transition:transform .35s ease;transform-style:preserve-3d;will-change:transform}
     .catalog-meta span{border-radius:3px}
     details{border-radius:6px}
-    summary{font-family:"Amiri","Noto Kufi Arabic",serif;font-size:1.14rem}
+    summary{font-family:"Amiri",serif;font-size:1.14rem}
     .contact-item{border-radius:4px}
     .qr-panel img{border-radius:4px}
     dialog{border-radius:8px}
@@ -843,6 +843,17 @@
     .dialog-extra strong{color:#9a742f}
     footer{background:#111!important;color:#eee!important}
     footer h2,footer h3{color:#fff!important}
+
+    /* Audit fixes: no black-on-black, readable everywhere */
+    main section:not(.hero){background:#fff!important;color:#1c1710!important}
+    main section:not(.hero) h1,main section:not(.hero) h2,main section:not(.hero) h3,main section:not(.hero) h4,main section:not(.hero) p,main section:not(.hero) summary,main section:not(.hero) label{color:#1c1710!important}
+    main section:not(.hero) [class*="card"],main section:not(.hero) [class*="panel"],main section:not(.hero) details,main section:not(.hero) .step{background:#fffaf0!important;border-color:#e7d6b5!important;color:#1c1710!important}
+    .brand-copy strong{color:#111!important}
+    .drawer,.cart-drawer{background:#fff!important;color:#111!important}
+    .drawer h2,.drawer h3,.cart-drawer h2,.cart-drawer h3{color:#111!important}
+    body{padding-bottom:84px}
+    .toast{bottom:96px!important}
+    /* mascara/supplement usage corrections handled in guide below */
 </style>
 </head>
 <body data-mode="wholesale">
@@ -1801,6 +1812,8 @@
         else if(/rice|أرز/.test(t)) ing="مستخلص الأرز الياباني لدعم نعومة البشرة وإشراقتها.";
         var usage="يُستخدم حسب التعليمات المكتوبة على العبوة الأصلية، وجرّبيه أولاً على منطقة صغيرة.";
         if(/spf|sunscreen|uv/.test(t)) usage="يُوضع صباحاً كآخر خطوة قبل المكياج، ويُجدّد كل ساعتين عند التعرض للشمس.";
+        else if(/mascara|ماسكارا/.test(t)) usage="تُوضع على الرموش من الجذور للأطراف بحركة متعرجة خفيفة، وتُزال بمزيل مكياج العيون.";
+        else if(/vitamin|collagen|supplement|فيتامين|كولاجين/.test(t) && /dhc|حبة/.test(t)) usage="مكمل غذائي يُؤخذ بالفم حسب الجرعة المكتوبة على العبوة، وليس دواءً.";
         else if(/hair mask|ماسك الشعر/.test(t)) usage="يُوضع بعد الشامبو على شعر رطب، يُترك دقائق ثم يُشطف. مرة أو مرتين أسبوعياً.";
         else if(/hair oil|زيت.*شعر/.test(t)) usage="قطرات قليلة على أطراف الشعر الرطب أو الجاف، بدون شطف.";
         else if(/eye|عين/.test(t)) usage="كمية صغيرة بالبنصر حول العين صباحاً ومساءً بالتربيت الخفيف.";
