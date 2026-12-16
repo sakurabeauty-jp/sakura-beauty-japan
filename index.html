@@ -799,7 +799,20 @@
       .product-card,.mode-card,.step,.service-panel,.notice-panel,.catalog-card,.contact-panel{break-inside:avoid;border-color:#ccc;background:#fff;color:#111}
       .muted,.mode-card p,.step p,.catalog-card p,.contact-panel>p{color:#444}
     }
-  </style>
+  
+    /* Customer feedback 2026-12-17: lighter shopping area + clearer type */
+    body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+    #products{background:linear-gradient(180deg,#fffaf0,#f7ecd7);color:#241a0d}
+    #products h2,#products .product-card h3{color:#241a0d}
+    #products .section-kicker{color:#9a742f}
+    #products .product-card{background:#fff;border-color:#e7d6b5;box-shadow:0 10px 28px rgba(90,65,20,.10)}
+    #products .product-benefit{color:#5d4c33}
+    #products .product-en,#products .product-size{color:#8a764f}
+    .dialog-extra{display:grid;gap:10px;margin:0 0 20px}
+    .dialog-extra div{border-inline-start:3px solid var(--gold);background:rgba(198,160,74,.08);padding:10px 14px;border-radius:8px}
+    .dialog-extra strong{display:block;color:var(--gold-2);margin-bottom:3px}
+    .dialog-extra span{color:var(--cream-2);line-height:1.7}
+</style>
 </head>
 <body data-mode="wholesale">
   <a class="skip-link" href="#products">تخطي إلى المنتجات</a>
@@ -1374,6 +1387,7 @@
         <h2 id="dialogTitle"></h2>
         <div class="dialog-en" id="dialogEnglish"></div>
         <p class="dialog-benefit" id="dialogBenefit"></p>
+        <div class="dialog-extra"><div><strong>المكونات البارزة</strong><span id="dialogIngredients"></span></div><div><strong>طريقة الاستخدام</strong><span id="dialogUsage"></span></div><div><strong>يناسب من؟</strong><span id="dialogSuits"></span></div></div>
         <div class="dialog-facts">
           <div><small>كود المنتج</small><strong id="dialogCode" dir="ltr"></strong></div>
           <div><small>الحجم الشائع</small><strong id="dialogSize"></strong></div>
@@ -1463,7 +1477,7 @@
         dialogCategory:document.getElementById("dialogCategory"),
         dialogTitle:document.getElementById("dialogTitle"),
         dialogEnglish:document.getElementById("dialogEnglish"),
-        dialogBenefit:document.getElementById("dialogBenefit"),
+        dialogBenefit:document.getElementById("dialogBenefit"),dialogIngredients:document.getElementById("dialogIngredients"),dialogUsage:document.getElementById("dialogUsage"),dialogSuits:document.getElementById("dialogSuits"),
         dialogCode:document.getElementById("dialogCode"),
         dialogSize:document.getElementById("dialogSize"),
         dialogMoq:document.getElementById("dialogMoq"),
@@ -1742,6 +1756,33 @@
         if(state.lastFocus && state.lastFocus.focus) state.lastFocus.focus();
       }
 
+      
+      function productGuide(product){
+        var t=(product.en+" "+product.ar+" "+product.benefit).toLowerCase();
+        var ing="مكونات عناية يابانية مختارة، والقائمة الكاملة مكتوبة على العبوة الأصلية.";
+        if(/vitamin c|melano|vc100/.test(t)) ing="فيتامين C لدعم الإشراقة وتوحيد مظهر لون البشرة.";
+        else if(/hyaluronic|hada labo|gokujyun/.test(t)) ing="حمض الهيالورونيك لترطيب عميق وحبس الرطوبة في البشرة.";
+        else if(/collagen/.test(t)) ing="الكولاجين لدعم مرونة البشرة ومظهرها المشدود.";
+        else if(/spf|sunscreen|uv/.test(t)) ing="فلاتر حماية من الشمس SPF50+ للحماية اليومية من الأشعة فوق البنفسجية.";
+        else if(/honey|عسل/.test(t)) ing="العسل ومكونات مرطبة للشعر الجاف والتالف.";
+        else if(/fino|hair mask|ماسك الشعر/.test(t)) ing="مكونات ترميم وترطيب مكثفة للشعر التالف من الصبغ والحرارة.";
+        else if(/eye|عين/.test(t)) ing="مكونات مرطبة ومهدئة مخصصة لمنطقة حول العين الحساسة.";
+        else if(/rice|أرز/.test(t)) ing="مستخلص الأرز الياباني لدعم نعومة البشرة وإشراقتها.";
+        var usage="يُستخدم حسب التعليمات المكتوبة على العبوة الأصلية، وجرّبيه أولاً على منطقة صغيرة.";
+        if(/spf|sunscreen|uv/.test(t)) usage="يُوضع صباحاً كآخر خطوة قبل المكياج، ويُجدّد كل ساعتين عند التعرض للشمس.";
+        else if(/hair mask|ماسك الشعر/.test(t)) usage="يُوضع بعد الشامبو على شعر رطب، يُترك دقائق ثم يُشطف. مرة أو مرتين أسبوعياً.";
+        else if(/hair oil|زيت.*شعر/.test(t)) usage="قطرات قليلة على أطراف الشعر الرطب أو الجاف، بدون شطف.";
+        else if(/eye|عين/.test(t)) usage="كمية صغيرة بالبنصر حول العين صباحاً ومساءً بالتربيت الخفيف.";
+        else if(/mask|ماسك/.test(t)) usage="يُوضع على بشرة نظيفة 10-15 دقيقة ثم تُدلّك البقايا حتى تمتص.";
+        else if(/cleans|wash|غسول|تنظيف/.test(t)) usage="يُستخدم على بشرة مبللة بحركات دائرية ثم يُشطف بالماء.";
+        else if(/serum|essence|سيروم|إيسنس/.test(t)) usage="قطرات على بشرة نظيفة قبل الكريم، صباحاً أو مساءً حسب التعليمات.";
+        else if(/cream|كريم/.test(t)) usage="يُوضع كخطوة أخيرة في الروتين، صباحاً أو مساءً حسب نوعه.";
+        var suits="لمن يبحث عن عناية يابانية أصلية، واسألينا واتساب وسنرشح لك الأنسب لبشرتك أو شعرك.";
+        if(/eye|عين/.test(t)) suits="لمن تعاني جفاف أو بهتان منطقة حول العين وتبحث عن إشراقة وترطيب.";
+        else if(/hair|شعر/.test(t)) suits="للشعر الجاف أو التالف من الصبغ والحرارة والتصفيف.";
+        else if(/spf|sunscreen|uv/.test(t)) suits="للاستخدام اليومي في أجواء الخليج المشمسة، قبل الخروج والمكياج.";
+        return {ing:ing,usage:usage,suits:suits};
+      }
       function fillDialog(product, resetInputs){
         if(!product) return;
         state.dialogCode = product.code;
@@ -1750,7 +1791,7 @@
         els.dialogCategory.textContent = CATEGORY_LABELS[product.cat] || product.cat;
         els.dialogTitle.textContent = product.ar;
         els.dialogEnglish.textContent = product.en;
-        els.dialogBenefit.textContent = product.benefit;
+        els.dialogBenefit.textContent = product.benefit; var guide=productGuide(product); els.dialogIngredients.textContent=guide.ing; els.dialogUsage.textContent=guide.usage; els.dialogSuits.textContent=guide.suits;
         els.dialogCode.textContent = product.code;
         els.dialogSize.textContent = product.size;
         els.dialogMoq.textContent = product.moq + " قطعة";
