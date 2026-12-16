@@ -812,6 +812,7 @@
     .dialog-extra div{border-inline-start:3px solid var(--gold);background:rgba(198,160,74,.08);padding:10px 14px;border-radius:8px}
     .dialog-extra strong{display:block;color:var(--gold-2);margin-bottom:3px}
     .dialog-extra span{color:var(--cream-2);line-height:1.7}
+    .cat-heading{grid-column:1/-1;font-size:1.5rem;font-weight:800;color:#241a0d;margin:26px 0 2px;padding-bottom:8px;border-bottom:2px solid #d9b96a}
 </style>
 </head>
 <body data-mode="wholesale">
@@ -1594,7 +1595,7 @@
       }
       function renderProducts(){
         var list = filteredProducts();
-        els.productGrid.innerHTML = list.map(productCard).join("");
+        if(state.category==="all" && !state.query){ var html=""; CATEGORIES.filter(function(c){return c.id!=="all";}).forEach(function(c){ var items=list.filter(function(p){return p.cat===c.id;}); if(items.length){ html+='<div class="cat-heading">'+escapeHtml(c.label)+'</div>'+items.map(productCard).join(""); } }); els.productGrid.innerHTML=html; } else { els.productGrid.innerHTML = list.map(productCard).join(""); }
         els.emptyState.hidden = list.length !== 0;
         els.productGrid.hidden = list.length === 0;
         els.resultCount.innerHTML = resultText(list.length);
