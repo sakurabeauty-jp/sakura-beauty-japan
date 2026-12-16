@@ -813,6 +813,8 @@
     .dialog-extra strong{display:block;color:var(--gold-2);margin-bottom:3px}
     .dialog-extra span{color:var(--cream-2);line-height:1.7}
     .cat-heading{grid-column:1/-1;font-size:1.5rem;font-weight:800;color:#241a0d;margin:26px 0 2px;padding-bottom:8px;border-bottom:2px solid #d9b96a}
+    .featured-badge{background:linear-gradient(135deg,#b98a2f,#e8c97a);color:#241a0d;font-weight:800;border-radius:999px;padding:5px 12px}
+    #products .product-media img{transition:transform .35s ease} #products .product-card:hover .product-media img{transform:scale(1.05)}
 </style>
 </head>
 <body data-mode="wholesale">
@@ -1542,7 +1544,7 @@
             '<button class="product-media" type="button" data-details="' + escapeHtml(product.code) + '" aria-label="عرض تفاصيل ' + escapeHtml(product.ar) + '">' +
               '<img src="' + PRODUCT_IMAGES[product.code] + '" alt="' + escapeHtml(product.ar) + ' — ' + escapeHtml(product.en) + '" width="640" height="640" loading="lazy" />' +
               '<span class="code-badge">' + escapeHtml(product.code) + '</span>' +
-              (product.featured ? '<span class="featured-badge">منتج بطل</span>' : '') +
+              (product.featured ? '<span class="featured-badge">الأكثر طلباً ★</span>' : '') +
             '</button>' +
             '<div class="product-body">' +
               '<div class="product-cat">' + escapeHtml(CATEGORY_LABELS[product.cat] || product.cat) + '</div>' +
