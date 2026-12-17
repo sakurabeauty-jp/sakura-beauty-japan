@@ -911,6 +911,10 @@
     .story *{transform:none!important}
     @media(max-width:640px){.hero-scroll{display:none!important}}
     select{padding-inline-end:34px!important;border:1px solid #cbb27a!important;background:#fff!important;color:#111!important}
+
+    .collection-tile{background:#fffaf0!important;color:#111!important}
+    .collection-tile img{width:100%!important;height:180px!important;object-fit:contain!important;background:#fff}
+    .tile-info strong{color:#111!important}.tile-meta{color:#6b5a3e!important}
 </style>
 </head>
 <body data-mode="wholesale">
@@ -1711,7 +1715,7 @@
         renderProducts();
       }
 
-      function updateCartCounts(){
+      function updateCartCounts(){ try{localStorage.setItem("sakuraCart",JSON.stringify({mode:state.mode,items:[...state.cart]}));}catch(e){}
         document.querySelectorAll("[data-cart-count]").forEach(function(el){
           el.textContent = String(state.cart.size);
         });
