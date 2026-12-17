@@ -339,7 +339,7 @@
     .form-grid small{color:var(--muted);font-weight:400}
     textarea.field{min-height:92px;resize:vertical}
     .message-preview{min-height:150px;direction:rtl;text-align:start;font-size:.92rem;line-height:1.75}
-    .form-error{display:none;border:1px solid rgba(229,138,122,.45);background:rgba(229,138,122,.08);color:#f3c6bd;border-radius:14px;padding:11px 14px}
+    .form-error{display:none;border:1px solid #c0392b;background:#fdecea;color:#7b1d12;font-weight:800;border-radius:14px;padding:11px 14px}
     .form-error.show{display:block}
     .drawer-actions{display:grid;grid-template-columns:1fr auto;gap:10px}
     dialog{
@@ -2006,10 +2006,14 @@
         clearError();
         if(state.cart.size === 0){
           showError("أضف منتجاً واحداً على الأقل إلى قائمة الطلب أولاً.");
+          showToast("أضف منتجاً واحداً على الأقل أولاً");
+          els.formError.scrollIntoView({behavior:"smooth",block:"center"});
           return false;
         }
         if(!els.destination.value.trim()){
           showError("اكتب بلد ومدينة الوصول حتى نستطيع تأكيد الشحن والسعر النهائي.");
+          showToast("اكتب بلد ومدينة الوصول أولاً");
+          els.destination.scrollIntoView({behavior:"smooth",block:"center"});
           els.destination.focus();
           return false;
         }
@@ -2133,7 +2137,7 @@
       });
       els.sendWhatsApp.addEventListener("click",function(){
         if(!validateOrder()) return;
-        window.open(waLink(buildMessage()),"_blank","noopener");
+        window.location.href = waLink(buildMessage());
       });
       els.copyMessage.addEventListener("click",function(){
         if(!validateOrder()) return;
