@@ -917,6 +917,38 @@
     .tile-info strong{color:#111!important}.tile-meta{color:#6b5a3e!important}
     .btn:not(.btn-whatsapp):not(.btn-ghost){color:#e8c97a!important}
     .hero-proof,.hero-proof *{color:#fff!important}
+/* Sakura Beauty Japan — final fix prepared 2026-12-17 after live audit ~10:00 JST.
+   Insert as the LAST rules before </style> in index.html, then publish and
+   re-check on a real phone (open the empty order drawer too) before sending
+   the site to the trader.
+
+   Verified live already fixed: wholesale-catalog button and story button
+   text (gold on black), hero trust badges (white), all-products/add buttons.
+   Still broken live: story card clipped at the right edge, hero stat labels
+   faint on dark, retail-catalog/outline buttons pale gold on cream,
+   footer links faint, drawer note dark on dark. */
+
+    /* Story: stop the right-edge clipping */
+    main section.story{padding:0!important}
+    .story-band{width:100%!important;max-width:100%!important}
+    .story-inner{width:min(1180px,calc(100% - 40px))!important;margin-inline:auto!important;padding:64px 20px!important;box-sizing:border-box!important}
+    .story-copy{max-width:680px!important;box-sizing:border-box!important}
+    .story-copy h2,.story-copy p,.story-destinations{max-width:100%!important;overflow-wrap:break-word}
+    .story-actions{max-width:100%!important}
+    .story-actions .btn{max-width:100%!important;box-sizing:border-box!important}
+    @media(max-width:640px){.story-inner{width:calc(100% - 28px)!important;padding:48px 16px!important}}
+
+    /* Hero stats: labels readable on the dark background */
+    .hero-stats span{color:#fff!important;font-weight:600}
+    .hero-stats strong{color:#e8c97a!important}
+
+    /* Outline/ghost buttons: dark text on cream, not pale gold */
+    body .btn-outline,body .btn-ghost{color:#111!important;background:#f3e7cf!important;border:1px solid #c9a24b!important}
+
+    /* Footer + drawer note on dark backgrounds */
+    footer a,footer .footer-note,footer p{color:#f0e6d2!important}
+    .drawer .muted{color:#e8dcc0!important}
+
 </style>
 </head>
 <body data-mode="wholesale">
