@@ -1393,6 +1393,11 @@
     .quick-search button{min-height:38px;border:1px solid #ddd;border-radius:999px;background:#fff;color:#111;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
     .clear-cart-btn{display:block;margin:0 0 12px;margin-inline-start:auto;border:1px solid #d8a7a7;border-radius:999px;background:#fff;color:#a33;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
     .clear-cart-btn[hidden]{display:none}
+    /* Search results stay visible: controls collapse while searching */
+    .catalog-tools.searching .quick-search,.catalog-tools.searching .chips{display:none!important}
+    .search-status{display:none;margin-top:10px;font-weight:800;color:#111}
+    .catalog-tools.searching .search-status{display:block}
+    #productGrid,#emptyState{scroll-margin-top:150px}
   </style>
 </head>
 <body data-mode="wholesale">
@@ -1655,6 +1660,7 @@
           </div>
           <div class="quick-search" aria-label="بحث سريع"><span>بحث سريع:</span><button type="button" data-quick-search="فينو">فينو</button><button type="button" data-quick-search="أنيسا">أنيسا</button><button type="button" data-quick-search="واقي شمس">واقي شمس</button><button type="button" data-quick-search="ماسك شعر">ماسك شعر</button><button type="button" data-quick-search="فيتامين سي">فيتامين سي</button></div>
           <div class="chips" id="categoryChips" aria-label="تصنيفات المنتجات"></div>
+          <div class="search-status" id="searchStatus" aria-live="polite"></div>
         </div>
 
         <div class="product-grid" id="productGrid"></div>
@@ -2139,7 +2145,7 @@
         featuredGrid:document.getElementById("featuredGrid"),
         productGrid:document.getElementById("productGrid"),
         emptyState:document.getElementById("emptyState"),
-        searchInput:document.getElementById("searchInput"), searchClear:document.getElementById("searchClear"), clearCart:document.getElementById("clearCart"),
+        searchInput:document.getElementById("searchInput"), searchClear:document.getElementById("searchClear"), searchStatus:document.getElementById("searchStatus"), catalogTools:document.querySelector(".catalog-tools"), clearCart:document.getElementById("clearCart"),
         resultCount:document.getElementById("resultCount"),
         categoryChips:document.getElementById("categoryChips"),
         resetFilters:document.getElementById("resetFilters"),
@@ -2289,6 +2295,8 @@
         els.emptyState.hidden = list.length !== 0;
         els.productGrid.hidden = list.length === 0;
         els.resultCount.innerHTML = resultText(list.length);
+        if(els.catalogTools) els.catalogTools.classList.toggle("searching",!!state.query);
+        if(els.searchStatus){ var sl=document.documentElement.lang||"ar"; els.searchStatus.textContent = !state.query ? "" : sl==="en" ? ("Search results for \u201c"+state.query+"\u201d: "+list.length) : sl==="ja" ? ("\u300c"+state.query+"\u300d\u306e\u691c\u7d22\u7d50\u679c: "+list.length) : ("نتائج البحث عن «"+state.query+"»: "+list.length); }
       }
       function renderChips(){
         els.categoryChips.innerHTML = CATEGORIES.map(function(cat){
@@ -2581,10 +2589,30 @@
         });
       });
 
-      function applySearch(value){ state.query=value; els.searchInput.value=value; if(els.searchClear) els.searchClear.hidden=!value; if(state.query){state.category="all";renderChips();} renderProducts(); }
-      els.searchInput.addEventListener("input",function(){applySearch(els.searchInput.value);});
+      var searchScrollTimer=null;
+      function scrollToSearchResults(){
+        var target=els.searchStatus || els.productGrid;
+        if(!target) return;
+        var header=document.getElementById("siteHeader");
+        var offset=(header?header.getBoundingClientRect().height:0)+12;
+        var y=target.getBoundingClientRect().top+window.scrollY-offset;
+        window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+      }
+      function applySearch(value,scrollNow){
+        state.query=value; els.searchInput.value=value;
+        if(els.searchClear) els.searchClear.hidden=!value;
+        if(state.query){state.category="all";renderChips();}
+        renderProducts();
+        window.clearTimeout(searchScrollTimer);
+        if(state.query){
+          if(scrollNow){ window.requestAnimationFrame(scrollToSearchResults); }
+          else { searchScrollTimer=window.setTimeout(scrollToSearchResults,450); }
+        }
+      }
+      els.searchInput.addEventListener("input",function(){applySearch(els.searchInput.value,false);});
+      els.searchInput.addEventListener("search",function(){applySearch(els.searchInput.value,true);});
       if(els.searchClear) els.searchClear.addEventListener("click",function(){applySearch("");els.searchInput.focus();});
-      document.querySelectorAll("[data-quick-search]").forEach(function(b){b.addEventListener("click",function(){applySearch(b.dataset.quickSearch);});});
+      document.querySelectorAll("[data-quick-search]").forEach(function(b){b.addEventListener("click",function(){applySearch(b.dataset.quickSearch,true);});});
       if(els.clearCart) els.clearCart.addEventListener("click",function(){ if(!state.cart.size)return; if(!window.confirm("إلغاء السلة كلها؟"))return; state.cart.clear(); updateCartCounts(); renderCart(); renderAllProducts(); showToast("أُلغيت السلة كلها"); });
       els.categoryChips.addEventListener("click",function(event){
         var button = event.target.closest("[data-category]");
