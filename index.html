@@ -1314,6 +1314,25 @@
     body main section.collections .collection-tile .tile-info small{color:#8a6a24!important}
     body main section.collections .collection-tile .tile-meta{color:#555!important}
     body main section .cat-heading{color:#111!important}
+
+    /* Selected-now badge + ask-us overlap fix 2026-12-19 */
+    /* Badge sits beside the icon (start side); decorative 01/02 stays alone on the end side */
+    body main section .mode-card .mode-top{justify-content:flex-start!important;gap:12px!important;padding-inline-end:84px!important;box-sizing:border-box}
+    body main section .mode-card .mode-icon{flex:0 0 auto!important}
+    body main section .mode-card .mode-state{white-space:nowrap!important;background:#fff!important;color:#111!important;border:1px solid #d8c9a8!important;padding:6px 12px!important}
+    body main section .mode-card.active .mode-state{background:#c9a24b!important;color:#111!important;border-color:#c9a24b!important}
+    body main section .mode-card::after{inset-inline-end:18px!important;top:16px!important}
+    @media(max-width:640px){
+      body main section .mode-card{padding:24px 20px!important}
+      body main section .mode-card .mode-top{padding-inline-end:60px!important;gap:10px!important;margin-bottom:16px!important}
+      body main section .mode-card::after{font-size:2.7rem!important;inset-inline-end:14px!important;top:20px!important}
+      body main section .mode-card .mode-icon{width:48px!important;height:48px!important}
+      body main section .mode-card .mode-state{font-size:.8rem!important;padding:5px 10px!important}
+      /* Ask-us: compact round icon button on phones so it no longer covers a line of text */
+      .auto-chat-toggle{width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;justify-content:center!important;border-radius:50%!important;right:auto!important;inset-inline-end:12px!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+      .auto-chat-toggle span{display:none!important}
+      .auto-chat-panel{right:auto!important;inset-inline-end:12px!important;bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+    }
   </style>
 </head>
 <body data-mode="wholesale">
