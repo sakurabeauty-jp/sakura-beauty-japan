@@ -319,7 +319,9 @@
       transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column;
     }
     [dir="rtl"] .drawer{transform:translateX(-105%)}
-    .drawer.open{transform:translateX(0)}
+    [dir="ltr"] .drawer{transform:translateX(105%)}
+    .drawer{visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
+    .drawer.open{transform:translateX(0);visibility:visible;transition:transform .28s ease}
     .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;border-bottom:1px solid var(--line-soft)}
     .drawer-head h2{font-size:1.35rem}
     .drawer-head p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
