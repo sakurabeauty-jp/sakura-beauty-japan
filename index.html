@@ -1407,6 +1407,8 @@
     .need-bar button.active{background:#111;color:#fff;border-color:#111}
     .need-bar .need-clear{width:40px;padding:0;font-size:1.15rem;line-height:1}
     .need-bar .need-clear[hidden]{display:none}
+    .need-bar-top{margin:28px 0 0;justify-content:center}
+    .need-show-all{margin-inline-start:10px;border:1px solid #111;border-radius:999px;background:#111;color:#fff;padding:4px 14px;font:inherit;font-weight:700;cursor:pointer}
   </style>
 </head>
 <body data-mode="wholesale">
@@ -1581,6 +1583,7 @@
             </div>
           </article>
         </div>
+        <div class="need-bar need-bar-top" id="needBar" aria-label="تسوق حسب احتياجك"><span class="need-label">تسوق حسب احتياجك:</span><button type="button" data-need="dry-hair" aria-pressed="false">شعر جاف</button><button type="button" data-need="sun" aria-pressed="false">حماية من الشمس</button><button type="button" data-need="hydration" aria-pressed="false">ترطيب</button><button type="button" data-need="brightening" aria-pressed="false">بقع وفيتامين سي</button><button type="button" data-need="makeup" aria-pressed="false">مكياج ياباني</button><button class="need-clear" type="button" data-need-clear aria-label="مسح الاحتياج" hidden>×</button></div>
       </div>
     </section>
 
@@ -1659,7 +1662,6 @@
           <button class="btn btn-outline" type="button" data-open-cart>مراجعة قائمة الطلب <span class="cart-count" data-cart-count>0</span></button>
         </div>
 
-        <div class="need-bar" id="needBar" aria-label="تسوق حسب احتياجك"><span class="need-label">تسوق حسب احتياجك:</span><button type="button" data-need="dry-hair" aria-pressed="false">شعر جاف</button><button type="button" data-need="sun" aria-pressed="false">حماية من الشمس</button><button type="button" data-need="hydration" aria-pressed="false">ترطيب</button><button type="button" data-need="brightening" aria-pressed="false">بقع وفيتامين سي</button><button type="button" data-need="makeup" aria-pressed="false">مكياج ياباني</button><button class="need-clear" type="button" data-need-clear aria-label="مسح الاحتياج" hidden>×</button></div>
 
         <div class="catalog-tools" role="search">
           <div class="tools-row">
@@ -2316,7 +2318,7 @@
         els.productGrid.hidden = list.length === 0;
         els.resultCount.innerHTML = resultText(list.length);
         if(els.catalogTools) els.catalogTools.classList.toggle("searching",!!state.query || !!state.need);
-        if(els.searchStatus){ var sl=document.documentElement.lang||"ar"; var needLabel=state.need&&NEEDS[state.need]?(NEEDS[state.need][sl]||NEEDS[state.need].ar):""; els.searchStatus.textContent = state.need ? (sl==="en" ? ("Results for \u201c"+needLabel+"\u201d: "+list.length) : sl==="ja" ? ("\u300c"+needLabel+"\u300d\u306e\u7d50\u679c: "+list.length) : ("نتائج «"+needLabel+"»: "+list.length)) : !state.query ? "" : sl==="en" ? ("Search results for \u201c"+state.query+"\u201d: "+list.length) : sl==="ja" ? ("\u300c"+state.query+"\u300d\u306e\u691c\u7d22\u7d50\u679c: "+list.length) : ("نتائج البحث عن «"+state.query+"»: "+list.length); }
+        if(els.searchStatus){ var sl=document.documentElement.lang||"ar"; var needLabel=state.need&&NEEDS[state.need]?(NEEDS[state.need][sl]||NEEDS[state.need].ar):""; els.searchStatus.textContent = state.need ? (sl==="en" ? ("Results for \u201c"+needLabel+"\u201d: "+list.length) : sl==="ja" ? ("\u300c"+needLabel+"\u300d\u306e\u7d50\u679c: "+list.length) : ("نتائج «"+needLabel+"»: "+list.length)) : !state.query ? "" : sl==="en" ? ("Search results for \u201c"+state.query+"\u201d: "+list.length) : sl==="ja" ? ("\u300c"+state.query+"\u300d\u306e\u691c\u7d22\u7d50\u679c: "+list.length) : ("نتائج البحث عن «"+state.query+"»: "+list.length);  if(state.need){ var sa=document.createElement("button"); sa.type="button"; sa.className="need-show-all"; sa.setAttribute("data-need-show-all",""); sa.textContent=sl==="en"?"\u00d7 Show all":sl==="ja"?"\u00d7 \u3059\u3079\u3066\u8868\u793a":"\u00d7 عرض الكل"; els.searchStatus.appendChild(sa); } }
       }
       function renderNeed(){
         if(!els.needBar) return;
@@ -2645,6 +2647,7 @@
       document.querySelectorAll("[data-quick-search]").forEach(function(b){b.addEventListener("click",function(){applySearch(b.dataset.quickSearch,true);});});
       if(els.clearCart) els.clearCart.addEventListener("click",function(){ if(!state.cart.size)return; if(!window.confirm("إلغاء السلة كلها؟"))return; state.cart.clear(); updateCartCounts(); renderCart(); renderAllProducts(); showToast("أُلغيت السلة كلها"); });
       document.querySelectorAll("[data-lang-btn]").forEach(function(b){b.addEventListener("click",function(){window.setTimeout(renderProducts,0);});});
+      if(els.searchStatus) els.searchStatus.addEventListener("click",function(event){ if(event.target.closest("[data-need-show-all]")){ state.need=""; renderNeed(); renderProducts(); } });
       if(els.needBar) els.needBar.addEventListener("click",function(event){
         if(event.target.closest("[data-need-clear]")){
           state.need=""; renderNeed(); renderProducts(); return;
