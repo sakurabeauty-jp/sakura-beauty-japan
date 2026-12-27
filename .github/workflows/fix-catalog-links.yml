@@ -1,0 +1,17 @@
+name: Fix catalog links
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  copy-catalogs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp catalogs/Sakura-Beauty-Tokyo-Catalog.pdf catalogs/sakura-beauty-wholesale-catalog.pdf
+          cp catalogs/Sakura-Beauty-Tokyo-Retail-Catalog.pdf catalogs/sakura-beauty-retail-catalog.pdf
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add catalogs/sakura-beauty-wholesale-catalog.pdf catalogs/sakura-beauty-retail-catalog.pdf
+          git commit -m "Fix catalog 404s"
+          git push
