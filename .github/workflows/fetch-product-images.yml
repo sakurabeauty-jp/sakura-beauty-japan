@@ -1,0 +1,22 @@
+name: Fetch product images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download JP-061 JP-062 JP-063 photos
+        run: |
+          mkdir -p images
+          curl -fL -A "Mozilla/5.0" -o images/JP-061.jpg https://cdn.hands.net/images/4901234362253-1.jpg
+          curl -fL -A "Mozilla/5.0" -o images/JP-062.jpg https://cdn.hands.net/images/4589474242674-1.jpg
+          curl -fL -A "Mozilla/5.0" -o images/JP-063.jpg https://cdn.hands.net/images/4589474249659-1.jpg
+          file images/JP-061.jpg images/JP-062.jpg images/JP-063.jpg
+          git config user.name "sakurabeauty-jp"
+          git config user.email "actions@github.com"
+          git add images/JP-061.jpg images/JP-062.jpg images/JP-063.jpg
+          git commit -m "Add real product photos for JP-061 JP-062 JP-063" || exit 0
+          git push
