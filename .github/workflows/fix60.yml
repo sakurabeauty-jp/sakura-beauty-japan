@@ -8,9 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          python3 -c "import pathlib; p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8'); print(s.count('الستين'), s.count('60商品')); s=s.replace('نفس الستين منتجاً','نفس المنتجات الـ63').replace('الستين منتجاً','المنتجات الـ63').replace('60 selected Japanese products','63 selected Japanese products').replace('60商品','63商品'); print(s.count('الستين'), s.count('60商品')); p.write_text(s,encoding='utf-8')"
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
+          for f in Sakura-Beauty-Tokyo-Catalog.pdf Sakura-Beauty-Tokyo-Catalog-EN.pdf Sakura-Beauty-Tokyo-Catalog-JA.pdf Sakura-Beauty-Tokyo-Retail-Catalog.pdf Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf Sakura-Beauty-Tokyo-Retail-Catalog-JA.pdf; do echo "== $f"; curl -sL -w 'HTTP %{http_code} bytes %{size_download}\n' -o /tmp/x.pdf "https://sakurabeauty-jp.github.io/sakura-beauty-japan/catalogs/$f?v=1354"; pdfinfo /tmp/x.pdf | grep Pages; pdftotext /tmp/x.pdf - | grep -Eo 'JP-06[123]' | sort | uniq -c; echo cover:; pdftotext -f 1 -l 1 /tmp/x.pdf - | grep -E '63|JP-0' | head -5; done
+          curl -s 'https://sakurabeauty-jp.github.io/sakura-beauty-japan/?check=final' | grep -o '60商品' | wc -l; curl -s 'https://sakurabeauty-jp.github.io/sakura-beauty-japan/?check=final' | grep -o '63商品' | wc -l
           git config user.name github-actions
           git config user.email actions@github.com
-          git add index.html
-          git commit -m 'Fix remaining catalog counts to 63' || echo nochange
+          git rm -q .github/workflows/fix60.yml
+          git commit -m 'Remove temporary workflow'
           git push
