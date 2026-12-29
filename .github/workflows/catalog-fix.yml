@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: FixCover4
+      - name: FixCover5
         run: |
           pip install -q pymupdf pillow arabic-reshaper python-bidi
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk >/dev/null
@@ -57,7 +57,7 @@ jobs:
           for fn,lang,kind in files:
               path='catalogs/'+fn; d=fitz.open(path); cp=d[0]; print('SIZEIN',fn,os.path.getsize(path))
               pix=cp.get_pixmap(dpi=150); img=Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGB'); dr=ImageDraw.Draw(img); sc=150/72
-              for rect in [(35,278,560,462),(80,684,515,762)]: dr.rectangle([rect[0]*sc,rect[1]*sc,rect[2]*sc,rect[3]*sc],fill=(255,251,242))
+              for rect in [(35,278,560,462),(80,658,515,762)]: dr.rectangle([rect[0]*sc,rect[1]*sc,rect[2]*sc,rect[3]*sc],fill=(255,251,242))
               img.save('/tmp/cover.jpg',quality=82)
               d.insert_page(0,width=595,height=842); np=d[0]; np.insert_image(np.rect,filename='/tmp/cover.jpg')
               if lang=='ar':
