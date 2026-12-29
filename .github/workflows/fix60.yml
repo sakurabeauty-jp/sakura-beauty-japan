@@ -1,0 +1,16 @@
+name: fix60
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -c "import pathlib; p=pathlib.Path('index.html'); s=p.read_text(encoding='utf-8'); print(s.count('الستين'), s.count('60商品')); s=s.replace('نفس الستين منتجاً','نفس المنتجات الـ63').replace('الستين منتجاً','المنتجات الـ63').replace('60 selected Japanese products','63 selected Japanese products').replace('60商品','63商品'); print(s.count('الستين'), s.count('60商品')); p.write_text(s,encoding='utf-8')"
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add index.html
+          git commit -m 'Fix remaining catalog counts to 63' || echo nochange
+          git push
