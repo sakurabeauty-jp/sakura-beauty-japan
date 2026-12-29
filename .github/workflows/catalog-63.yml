@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate63
         run: |
+          git fetch origin main && git checkout origin/main -- catalogs index.html
           pip install -q pymupdf pillow arabic-reshaper python-bidi
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk >/dev/null
           python3 - <<'PY'
@@ -24,12 +25,12 @@ jobs:
                   g=sorted(glob.glob(p,recursive=True))
                   if g: return g[0]
           F={'en':findfont(['/usr/share/fonts/**/NotoSans-Regular.ttf']),'enb':findfont(['/usr/share/fonts/**/NotoSans-Bold.ttf']),'ar':findfont(['/usr/share/fonts/**/NotoSansArabic-Regular.ttf','/usr/share/fonts/**/NotoNaskhArabic-Regular.ttf']),'arb':findfont(['/usr/share/fonts/**/NotoSansArabic-Bold.ttf','/usr/share/fonts/**/NotoNaskhArabic-Bold.ttf']),'ja':findfont(['/usr/share/fonts/**/NotoSansCJK-Regular.ttc']),'jab':findfont(['/usr/share/fonts/**/NotoSansCJK-Bold.ttc'])}
-          print('FONTS',F)
+          print('FONTS',F); FO={k:fitz.Font(fontfile=v) for k,v in F.items() if v}
           BG=(1,0.984,0.949); CARD=(1,0.992,0.973); PILL=(1,0.965,0.89); GOLD=(0.65,0.49,0.18); DARK=(0.17,0.13,0.09); MUT=(0.48,0.42,0.33); BORD=(0.91,0.85,0.72)
           s=open('index.html',encoding='utf-8').read()
           prods=[
           {'code':'JP-061','ar':'أوتينا ماتوماج عصا تصفيف الشعر','size':'13g','bar':'عصا تصفيف تساعد على تثبيت الشعر المتطاير والخصلات الصغيرة لمظهر مرتب وطبيعي.','en':'Utena Matomage Hair Styling Stick','ja':'ウテナ マトメージュ スタイリングスティック','ben':'A styling stick that tames flyaways and loose strands for a neat, natural finish.','bja':'浮き毛や乱れを整え、自然でまとまりのある仕上がりにするスタイリングスティックです。'},
-          {'code':'JP-062','ar':'فوجيكو بون بون FPP بودرة الشعر','size':'8.5g','bar':'بودرة تساعد على امتصاص الدهون من الجذور ومنح الشعر حجماً خفيفاً دون غسل.','en':'Fujiko PonPon FPP Hair Powder','ja':'フジコ ポンポン FPP ヘアパウダー','ben':'A powder that refreshes oily roots and adds light volume without washing.','bja':'べたつく根元をさらっと整え、洗わずに軽いボリューム感を与えます。'},
+          {'code':'JP-062','ar':'فوجيكو بون بون بودرة الشعر','size':'8.5g','bar':'بودرة تساعد على امتصاص الدهون من الجذور ومنح الشعر حجماً خفيفاً دون غسل.','en':'Fujiko PonPon FPP Hair Powder','ja':'フジコ ポンポン FPP ヘアパウダー','ben':'A powder that refreshes oily roots and adds light volume without washing.','bja':'べたつく根元をさらっと整え、洗わずに軽いボリューム感を与えます。'},
           {'code':'JP-063','ar':'فوجيكو ديكو شادو بودرة تظليل الجبهة وخط الشعر','size':'4g','bar':'بودرة تظليل تساعد على ملء فراغات الجبهة وخط الشعر لمظهر طبيعي ومتناسق.','en':'Fujiko Deko Shadow Forehead & Hairline Powder','ja':'フジコ デコシャドウ おでこ・生え際用パウダー','ben':'A shading powder that softly fills the forehead and hairline for a natural look.','bja':'おでこと生え際を自然にぼかし、立体感のある印象に整えます。'}]
           for p in prods:
               g=[x for x in sorted(glob.glob('images/*')) if p['code'][-3:] in os.path.basename(x)]
@@ -40,6 +41,25 @@ jobs:
               for sz in [size,size-1,size-2,size-3]:
                   if page.insert_textbox(r,text,fontname='f'+str(abs(hash(font))%99999),fontfile=font,fontsize=sz,color=color,align=align,lineheight=1.25)>=0: return
               page.insert_textbox(r,text,fontname='fx',fontfile=font,fontsize=max(7,size-4),color=color,align=align,lineheight=1.2)
+          def is_lat(tok): return not re.search(r'[\u0600-\u06FF]',tok)
+          def tok_info(tok,size,bold):
+              if is_lat(tok):
+                  k='enb' if bold else 'en'; return tok,F[k],FO[k].text_length(tok,size)
+              k='arb' if bold and F['arb'] else 'ar'; disp=ar(tok); return disp,F[k],FO[k].text_length(disp,size)
+          def tb_ar(page,rect,text,size,color=DARK,align='right',bold=False):
+              r=fitz.Rect(rect); words=text.split(); lines=[]; cur=[]; curw=0; space=size*0.32
+              for w in words:
+                  ww=tok_info(w,size,bold)[2]
+                  if cur and curw+space+ww>r.width: lines.append(cur); cur=[w]; curw=ww
+                  else: curw=curw+space+ww if cur else ww; cur.append(w)
+              if cur: lines.append(cur)
+              y=r.y0+size
+              for line in lines:
+                  infos=[tok_info(w,size,bold) for w in line]; total=sum(i[2] for i in infos)+space*(len(line)-1)
+                  x=r.x1-total if align=='right' else r.x0+(r.width-total)/2 if align=='center' else r.x0
+                  for disp,font,w in reversed(infos):
+                      page.insert_text((x,y),disp,fontname='f'+str(abs(hash(font))%99999),fontfile=font,fontsize=size,color=color); x+=w+space
+                  y+=size*1.5
           def redact(page,rect,fill=BG): page.add_redact_annot(fitz.Rect(rect),fill=fill)
           def apply(page): page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE)
           def lines(page):
@@ -51,40 +71,43 @@ jobs:
               return out
           def colof(sp):
               c=sp['color']; return (((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255)
-          def replace_line(page,pred,newtext,font,align=1):
+          def replace_line(page,pred,newtext,lang,align=1,bold=False):
               hits=[x for x in lines(page) if pred(x[1],x[0])]
               if not hits: print('NOTFOUND',newtext[:50]); return
               bbox,t,sp=hits[0]
               redact(page,(30,bbox[1]-3,565,bbox[3]+4)); apply(page)
-              tb(page,(34,bbox[1]-2,561,bbox[3]+8),newtext,font,sp['size'],colof(sp),align)
+              if lang=='ar': tb_ar(page,(34,bbox[1]-2,561,bbox[3]+14),newtext,sp['size'],colof(sp),'center',bold)
+              else: tb(page,(34,bbox[1]-2,561,bbox[3]+8),newtext,F[lang+'b'] if bold and F[lang+'b'] else F[lang],sp['size'],colof(sp),align)
               print('REPLACED y',round(bbox[1]),repr(t[:100]))
           files=[('Sakura-Beauty-Tokyo-Catalog.pdf','ar','w'),('Sakura-Beauty-Tokyo-Catalog-EN.pdf','en','w'),('Sakura-Beauty-Tokyo-Catalog-JA.pdf','ja','w'),('Sakura-Beauty-Tokyo-Retail-Catalog.pdf','ar','r'),('Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf','en','r'),('Sakura-Beauty-Tokyo-Retail-Catalog-JA.pdf','ja','r')]
-          cover={'ar':ar('٦٣ منتجاً مختاراً بعناية · واقي شمس وغسولات وأقنعة وعناية بالشعر وغيرها'),'en':'63 authentic products · Sunscreens, cleansers, masks, hair care & more','ja':'厳選商品63点 · 日焼け止め・洗顔・マスク・ヘアケアなど'}
-          ctitle={'ar':ar('كتالوج ساكورا بيوتي طوكيو'),'en':'Sakura Beauty Tokyo Catalog','ja':'サクラビューティー東京 カタログ'}
-          csub={('ar','w'):ar('توريد وشحن منتجات التجميل والعناية الأصلية بالجملة من طوكيو، اليابان إلى جميع الدول العربية وخارجها'),('ar','r'):ar('توريد وشحن منتجات التجميل والعناية الأصلية بالتجزئة من طوكيو، اليابان إلى جميع الدول العربية وخارجها'),('en','w'):'Wholesale sourcing & shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond',('en','r'):'Retail sourcing & shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond',('ja','w'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を卸売でお届けします',('ja','r'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を小売でお届けします'}
-          choose={'ar':ar('اختر المنتجات بالأكواد JP-001 إلى JP-063 وأرسل الكمية وبلد الوصول'),'en':'Choose products by code JP-001 to JP-063 and send quantity + destination country','ja':'商品コード JP-001〜JP-063 で選び、数量とお届け先の国をお送りください'}
-          intro={'ar':ar('63 منتجاً أصلياً مرتبة حسب الاحتياج — واقيات شمس وغسولات وأقنعة وعناية بالشعر وغيرها. تظهر كل بطاقة رمز المنتج وحجمه؛ أرسل الرمز والكمية عبر واتساب وسنؤكد التوفر والسعر النهائي قبل الدفع.'),'en':'63 authentic products arranged by need — sunscreens, cleansers, masks, hair care and more. Every card shows the product code and size; send the code and quantity on WhatsApp and we will confirm availability and the final price before payment.','ja':'63点の厳選商品を用途別に紹介します。日焼け止め、洗顔、マスク、ヘアケアなど。各カードに商品コードと内容量を記載しています。コードと数量をWhatsAppでお送りください。在庫と最終価格を確認してからお支払いいただけます。'}
-          head={'ar':ar('تصفيف الشعر · بودرة الشعر · تظليل خط الشعر'),'en':'Hair Styling · Hair Powder · Hairline Shading','ja':'ヘアスタイリング · ヘアパウダー · 生え際シャドウ'}
-          newrow={'ar':ar('إضافات جديدة'),'en':'New Additions','ja':'新着商品'}
-          minline={('ar','w'):ar('الحد الأدنى المقترح للطلب: 24 قطعة'),('ar','r'):ar('تُباع بالقطعة الواحدة'),('en','w'):'Suggested minimum order: 24 pcs',('en','r'):'Sold individually · 1 piece',('ja','w'):'推奨最小ロット：24点',('ja','r'):'1点から購入可能'}
+          cover={'ar':'٦٣ منتجاً مختاراً بعناية | واقي شمس وغسولات وأقنعة وعناية بالشعر وغيرها','en':'63 authentic products · Sunscreens, cleansers, masks, hair care & more','ja':'厳選商品63点 · 日焼け止め・洗顔・マスク・ヘアケアなど'}
+          ctitle={'ar':'كتالوج ساكورا بيوتي طوكيو','en':'Sakura Beauty Tokyo Catalog','ja':'サクラビューティー東京 カタログ'}
+          csub={('ar','w'):'توريد وشحن منتجات التجميل والعناية الأصلية بالجملة من طوكيو، اليابان إلى جميع الدول العربية وخارجها',('ar','r'):'توريد وشحن منتجات التجميل والعناية الأصلية بالتجزئة من طوكيو، اليابان إلى جميع الدول العربية وخارجها',('en','w'):'Wholesale sourcing & shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond',('en','r'):'Retail sourcing & shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond',('ja','w'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を卸売でお届けします',('ja','r'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を小売でお届けします'}
+          choose={'ar':'اختر المنتجات بالأكواد JP-001 إلى JP-063 وأرسل الكمية وبلد الوصول','en':'Choose products by code JP-001 to JP-063 and send quantity + destination country','ja':'商品コード JP-001〜JP-063 で選び、数量とお届け先の国をお送りください'}
+          intro={'ar':'63 منتجاً أصلياً مرتبة حسب الاحتياج — واقيات شمس وغسولات وأقنعة وعناية بالشعر وغيرها. تظهر كل بطاقة رمز المنتج وحجمه؛ أرسل الرمز والكمية عبر WhatsApp وسنؤكد التوفر والسعر النهائي قبل الدفع.','en':'63 authentic products arranged by need — sunscreens, cleansers, masks, hair care and more. Every card shows the product code and size; send the code and quantity on WhatsApp and we will confirm availability and the final price before payment.','ja':'63点の厳選商品を用途別に紹介します。日焼け止め、洗顔、マスク、ヘアケアなど。各カードに商品コードと内容量を記載しています。コードと数量をWhatsAppでお送りください。在庫と最終価格を確認してからお支払いいただけます。'}
+          head={'ar':'تصفيف الشعر | بودرة الشعر | تظليل خط الشعر','en':'Hair Styling · Hair Powder · Hairline Shading','ja':'ヘアスタイリング · ヘアパウダー · 生え際シャドウ'}
+          newrow={'ar':'إضافات جديدة','en':'New Additions','ja':'新着商品'}
+          minline={('ar','w'):'الحد الأدنى المقترح للطلب: 24 قطعة',('ar','r'):'تُباع بالقطعة الواحدة',('en','w'):'Suggested minimum order: 24 pcs',('en','r'):'Sold individually · 1 piece',('ja','w'):'推奨最小ロット：24点',('ja','r'):'1点から購入可能'}
           panel={
-          ('ar','w'):(ar('إضافات جديدة'),ar('ثلاثة منتجات جديدة تنضم إلى الكتالوج: JP-061 وJP-062 وJP-063. الحد الأدنى المقترح 24 قطعة لكل منتج. لا توجد أسعار داخل الكتالوج — أرسل الرمز والكمية وبلد الوجهة وسنؤكد التوفر والسعر النهائي للجملة قبل الدفع.')),
-          ('ar','r'):(ar('إضافات جديدة'),ar('ثلاثة منتجات جديدة تنضم إلى الكتالوج: JP-061 وJP-062 وJP-063. تُباع بالقطعة الواحدة. لا توجد أسعار داخل الكتالوج — أرسل الرمز والكمية وبلد الوجهة وسنؤكد التوفر والسعر النهائي قبل الدفع.')),
+          ('ar','w'):('إضافات جديدة','ثلاثة منتجات جديدة تنضم إلى الكتالوج: JP-061 و JP-062 و JP-063 . الحد الأدنى المقترح 24 قطعة لكل منتج. لا توجد أسعار داخل الكتالوج — أرسل الرمز والكمية وبلد الوجهة وسنؤكد التوفر والسعر النهائي للجملة قبل الدفع.'),
+          ('ar','r'):('إضافات جديدة','ثلاثة منتجات جديدة تنضم إلى الكتالوج: JP-061 و JP-062 و JP-063 . تُباع بالقطعة الواحدة. لا توجد أسعار داخل الكتالوج — أرسل الرمز والكمية وبلد الوجهة وسنؤكد التوفر والسعر النهائي قبل الدفع.'),
           ('en','w'):('New additions','Three new products join the catalog: JP-061, JP-062 and JP-063. Suggested minimum: 24 pcs each. No prices inside the catalog — send the code, quantity and destination country and we will confirm availability and the final wholesale price before payment.'),
           ('en','r'):('New additions','Three new products join the catalog: JP-061, JP-062 and JP-063. Sold individually. No prices inside the catalog — send the code, quantity and destination country and we will confirm availability and the final price before payment.'),
           ('ja','w'):('新着商品','新商品3点が加わりました：JP-061、JP-062、JP-063。推奨最小ロットは各24点です。カタログ内に価格は記載していません。コード・数量・お届け先の国をお送りください。在庫と最終卸価格を確認してからお支払いいただけます。'),
           ('ja','r'):('新着商品','新商品3点が加わりました：JP-061、JP-062、JP-063。1点から購入可能です。カタログ内に価格は記載していません。コード・数量・お届け先の国をお送りください。在庫と最終価格を確認してからお支払いいただけます。')}
-          os.makedirs('preview2',exist_ok=True)
+          bottom={'ar':'لكل منتج رمز خاص به من JP-001 إلى JP-063 . للطلب أرسل: الرمز + الكمية + بلد الوجهة.','en':'Every product has its own code (JP-001 to JP-063). To order, send: code + quantity + destination country.','ja':'各商品にはコードがあります（JP-001〜JP-063）。ご注文の際はコード・数量・お届け先の国をお送りください。'}
+          shutil.rmtree('preview2',ignore_errors=True); os.makedirs('preview2')
           for fn,lang,kind in files:
               path='catalogs/'+fn; d=fitz.open(path); src=fitz.open(path); print('AUDIT',fn,len(d))
               for n in range(len(d)):
                   for bbox,t,sp in lines(d[n]):
                       if re.search(r'Made in Japan|Japanese products|ياباني|日本の商品|日本製',t): print(' ORIGIN p',n+1,round(bbox[1]),repr(t[:160]))
-              replace_line(d[0],lambda t,b:150<b[1]<430 and ('٦٠' in t or '60' in t),cover[lang],F[lang])
-              replace_line(d[0],lambda t,b:b[1]<260 and re.search(r'Japanese Beauty|الياباني|日本の美容',t),ctitle[lang],F[lang+'b'] or F[lang])
-              replace_line(d[0],lambda t,b:200<b[1]<430 and re.search(r'Japanese|يابانية|日本の',t),csub[(lang,kind)],F[lang])
-              replace_line(d[0],lambda t,b:b[1]>550 and 'JP-060' in t,choose[lang],F[lang])
+              replace_line(d[0],lambda t,b:150<b[1]<430 and ('٦٠' in t or '60' in t),cover[lang],lang)
+              replace_line(d[0],lambda t,b:b[1]<260 and re.search(r'Japanese Beauty|الياباني|日本の美容',t),ctitle[lang],lang,bold=True)
+              replace_line(d[0],lambda t,b:200<b[1]<430 and re.search(r'Japanese|يابانية|日本の',t),csub[(lang,kind)],lang)
+              replace_line(d[0],lambda t,b:b[1]>550 and 'JP-060' in t,choose[lang],lang)
               p=d[1]
+              replace_line(p,lambda t,b:b[1]>650 and 'JP-060' in t,bottom[lang],lang)
               for bbox,t,sp in lines(p):
                   if ('60' in t or '٦٠' in t) and bbox[1]<90:
                       for needle in ['60','٦٠']:
@@ -97,12 +120,12 @@ jobs:
               if cand:
                   y0=min(x[0][1] for x in cand)-4; y1=max(x[0][3] for x in cand)+16
                   redact(p,(30,y0,565,y1)); apply(p)
-                  tb(p,(38,y0,557,y1+18),intro[lang],F[lang],10.5,MUT,2 if lang=='ar' else 0)
+                  if lang=='ar': tb_ar(p,(38,y0,557,y1+18),intro[lang],10.5,MUT,'right')
+                  else: tb(p,(38,y0,557,y1+18),intro[lang],F[lang],10.5,MUT,0)
                   print('INTRO',y0,y1)
-              # section rows from text lines
-              rowlines=[]
-              for bbox,t,sp in lines(p):
-                  if bbox[1]>150 and re.search(r'JP-\d{3}|Page\s*\d+|صفحة|ページ',t): rowlines.append((bbox,t))
+              allines=lines(p); rowlines=[]
+              for bbox,t,sp in allines:
+                  if 120<bbox[1]<690 and re.search(r'JP-\d{3}\s*[–-]\s*JP-\d{3}|JP-\d{3}$|Page\s*\d+|صفحة\s*\d+|\d+\s*ページ',t.strip()): rowlines.append((bbox,t))
               groups=[]
               for bbox,t in sorted(rowlines,key=lambda x:x[0][1]):
                   if groups and abs(bbox[1]-groups[-1][0])<6: groups[-1][1].append((bbox,t))
@@ -111,26 +134,28 @@ jobs:
               if len(groups)>=10:
                   y0=groups[0][0]-7; y1=groups[-1][0]+20; x0,x1=34,561; items=[]
                   for gy,parts in groups:
-                      tt=' '.join(t for bbox,t in sorted(parts,key=lambda x:x[0][0]))
-                      m=re.search(r'(JP-\d{3}\s*[–-]\s*JP-\d{3}|JP-\d{3})',tt); pg=re.search(r'(Page\s*\d+|صفحة\s*[\d٠-٩]+|\d+\s*ページ)',tt)
-                      label,right=tt,''
-                      if m: right=m.group(1); label=tt.replace(m.group(1),'').strip(' ·')
+                      tt=' '.join(t for bbox,t in parts)
+                      labels=[t for bbox,t,sp in allines if abs(bbox[1]-gy)<9 and not re.search(r'JP-\d{3}|Page\s*\d+|صفحة\s*\d+|\d+\s*ページ',t)]
+                      label=' '.join(labels).strip()
+                      m=re.search(r'(JP-\d{3}\s*[–-]\s*JP-\d{3}|JP-\d{3})',tt); pg=re.search(r'(Page\s*(\d+)|صفحة\s*(\d+)|(\d+)\s*ページ)',tt)
+                      right=''
+                      if m: right=m.group(1)
                       elif pg:
-                          right=pg.group(1); label=tt.replace(pg.group(1),'').strip(' ·')
-                          num=int(re.search(r'\d+',right).group())
-                          if num>=14: right=right.replace(str(num),str(num+1))
+                          num=int(next(g for g in pg.groups()[1:] if g)); num2=num+1 if num>=14 else num
+                          right=f'Page {num2}' if lang=='en' else f'صفحة {num2}' if lang=='ar' else f'{num2} ページ'
                       items.append((label,right))
                   print('ITEMS',items)
-                  idx=next((i for i,(l,r) in enumerate(items) if r.startswith('Page') or 'صفحة' in r or 'ページ' in r),len(items))
+                  idx=next((i for i,(l,r) in enumerate(items) if 'Page' in r or 'صفحة' in r or 'ページ' in r),len(items))
                   items.insert(idx,(newrow[lang],'JP-061 – JP-063'))
                   redact(p,(x0-2,y0-2,x1+2,y1+2)); apply(p); rh=(y1-y0)/len(items)
                   for i,(label,right) in enumerate(items):
                       ry=y0+i*rh; rect=fitz.Rect(x0,ry,x1,ry+rh-2)
                       p.draw_rect(rect,color=BORD,fill=(1,1,1) if i%2==0 else PILL,width=0.6,radius=0.08)
                       if lang=='ar':
-                          tb(p,(x0+10,ry+3,x1-150,ry+rh),right,F['en'],9,GOLD,0)
-                          lab=label if any('\ufb50'<=c<='\ufeff' for c in label) else ar(label)
-                          tb(p,(x0+150,ry+3,x1-12,ry+rh),lab,F['ar'],10,DARK,2)
+                          if 'صفحة' in right: tb_ar(p,(x0+10,ry+3,x0+150,ry+rh),right,9,GOLD,'left')
+                          else: tb(p,(x0+10,ry+3,x1-150,ry+rh),right,F['en'],9,GOLD,0)
+                          if any('\ufb50'<=c<='\ufeff' for c in label): tb(p,(x0+150,ry+3,x1-12,ry+rh),label,F['ar'],10,DARK,2)
+                          else: tb_ar(p,(x0+150,ry+3,x1-12,ry+rh),label,10,DARK,'right')
                       else:
                           tb(p,(x0+12,ry+3,x1-150,ry+rh),label,F[lang],10,DARK,0)
                           tb(p,(x1-145,ry+3,x1-12,ry+rh),right,F['en'] if 'JP-' in right else F[lang],9,GOLD,2)
@@ -138,7 +163,7 @@ jobs:
               redact(np,(0,60,595,782)); apply(np); np.draw_rect(fitz.Rect(0,60,595,782),color=BG,fill=BG)
               redact(np,(36,30,559,56),PILL); apply(np); np.draw_rect(fitz.Rect(34,28,561,58),color=BORD,fill=PILL,width=0.7,radius=0.3)
               if lang=='ar':
-                  tb(np,(40,36,300,56),'JP-061 – JP-063',F['en'],10,GOLD,0); tb(np,(290,35,552,56),head[lang],F['arb'] or F['ar'],12,DARK,2)
+                  tb(np,(40,36,300,56),'JP-061 – JP-063',F['en'],10,GOLD,0); tb_ar(np,(290,34,552,56),head[lang],12,DARK,'right',True)
               else:
                   tb(np,(46,35,430,56),head[lang],F[lang+'b'] or F[lang],12,DARK,0); tb(np,(430,36,552,56),'JP-061 – JP-063',F['en'],10,GOLD,2)
               pos=[(34,67),(302,67),(34,415),(302,415)]
@@ -150,27 +175,30 @@ jobs:
                   tb(np,(x+150,y+178,x+246,y+198),prod['size'],F['en'],10,MUT,2)
                   if lang=='ar':
                       tb(np,(x+14,y+200,x+246,y+222),prod['en'],F['en'],9.5,MUT,0)
-                      tb(np,(x+14,y+220,x+246,y+252),ar(prod['ar']),F['arb'] or F['ar'],13,DARK,2)
-                      tb(np,(x+14,y+252,x+246,y+305),ar(prod['bar']),F['ar'],10.5,MUT,2)
+                      tb_ar(np,(x+14,y+220,x+246,y+252),prod['ar'],13,DARK,'right',True)
+                      tb_ar(np,(x+14,y+252,x+246,y+305),prod['bar'],10.5,MUT,'right')
                   elif lang=='en':
                       tb(np,(x+14,y+202,x+246,y+240),prod['en'],F['enb'] or F['en'],12.5,DARK,0); tb(np,(x+14,y+242,x+246,y+305),prod['ben'],F['en'],10.5,MUT,0)
                   else:
                       tb(np,(x+14,y+202,x+246,y+240),prod['ja'],F['jab'] or F['ja'],12,DARK,0); tb(np,(x+14,y+242,x+246,y+305),prod['bja'],F['ja'],10.5,MUT,0)
-                  tb(np,(x+14,y+308,x+246,y+332),minline[(lang,kind)],F[lang+'b'] or F[lang],10.5,GOLD,2 if lang=='ar' else 0)
+                  if lang=='ar': tb_ar(np,(x+14,y+308,x+246,y+332),minline[(lang,kind)],10.5,GOLD,'right',True)
+                  else: tb(np,(x+14,y+308,x+246,y+332),minline[(lang,kind)],F[lang+'b'] or F[lang],10.5,GOLD,0)
               x,y=pos[3]; title,body=panel[(lang,kind)]
               np.draw_rect(fitz.Rect(x,y,x+260,y+340),color=BORD,fill=PILL,width=0.8,radius=0.04)
-              tb(np,(x+18,y+24,x+242,y+60),title,F[lang+'b'] or F[lang],16,DARK,2 if lang=='ar' else 0)
-              tb(np,(x+18,y+70,x+242,y+320),body,F[lang],11.5,MUT,2 if lang=='ar' else 0)
+              if lang=='ar':
+                  tb_ar(np,(x+18,y+24,x+242,y+60),title,16,DARK,'right',True); tb_ar(np,(x+18,y+70,x+242,y+320),body,11.5,MUT,'right')
+              else:
+                  tb(np,(x+18,y+24,x+242,y+60),title,F[lang+'b'] or F[lang],16,DARK,0); tb(np,(x+18,y+70,x+242,y+320),body,F[lang],11.5,MUT,0)
               for n in range(len(d)):
                   pg=d[n]; redact(pg,(0,784,595,842)); apply(pg); pg.draw_rect(fitz.Rect(0,784,595,842),color=BG,fill=BG)
-                  if lang=='ar': tb(pg,(34,790,561,808),ar('واتساب للأعمال:')+' +81 70-9310-1661 · '+ar(f'صفحة {n+1} من 17'),F['ar'],9,MUT,1)
+                  if lang=='ar': tb_ar(pg,(34,790,561,808),f'واتساب للأعمال: +81 70-9310-1661 | صفحة {n+1} من 17',9,MUT,'center')
                   elif lang=='ja': tb(pg,(34,790,561,808),f'WhatsApp Business: +81 70-9310-1661 · {n+1} / 17 ページ',F['ja'],9,MUT,1)
                   else: tb(pg,(34,790,561,808),f'WhatsApp Business: +81 70-9310-1661 · Page {n+1} of 17',F['en'],9,MUT,1)
                   tb(pg,(34,810,561,830),'JP-001 – JP-063 · Sakura Beauty Tokyo',F['en'],8.5,MUT,1)
               d.saveIncr(); d.close(); d2=fitz.open(path)
               print('VERIFY',fn,len(d2),[c in ''.join(pg.get_text() for pg in d2) for c in ['JP-061','JP-062','JP-063']])
-              print('NEWPAGE',repr(' '.join(d2[13].get_text().split())[:900]))
-              for i in [0,1,2,13]: d2[i].get_pixmap(dpi=100).save(f'preview2/{lang}-{kind}-p{i+1}.png')
+              print('NEWPAGE',repr(' '.join(d2[13].get_text().split())[:700]))
+              for i in [0,1,2,13,14]: d2[i].get_pixmap(dpi=100).save(f'preview2/{lang}-{kind}-p{i+1}.png')
           shutil.copy('catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/sakura-beauty-wholesale-catalog.pdf')
           shutil.copy('catalogs/Sakura-Beauty-Tokyo-Retail-Catalog.pdf','catalogs/sakura-beauty-retail-catalog.pdf')
           for a,b in [('1353','1354'),('60 منتج','63 منتج'),('٦٠ منتج','٦٣ منتج'),('60 products','63 products'),('60 Products','63 Products'),('60点','63点'),('16 صفحة','17 صفحة'),('١٦ صفحة','١٧ صفحة'),('16 pages','17 pages'),('16ページ','17ページ')]:
@@ -178,5 +206,4 @@ jobs:
           open('index.html','w',encoding='utf-8').write(s)
           PY
           git config user.name catalog63; git config user.email catalog63@users.noreply.github.com
-          git rm -r -q --cached preview 2>/dev/null || true; rm -rf preview .github/workflows/catalog63.yml
           git add catalogs index.html preview2; git commit -m 'Catalogs 63 products (branch preview)' || true; git push
