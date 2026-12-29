@@ -10,88 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: FixCover6
+      - name: Cleanup
         run: |
-          pip install -q pymupdf pillow arabic-reshaper python-bidi
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk >/dev/null
+          pip install -q pymupdf
           python3 - <<'PY'
-          import os,re,glob,io,shutil
-          import fitz
-          from PIL import Image,ImageDraw
-          from arabic_reshaper import reshape
-          from bidi.algorithm import get_display
-          def ar(t): return get_display(reshape(t))
-          def findfont(pats):
-              for p in pats:
-                  g=sorted(glob.glob(p,recursive=True))
-                  if g: return g[0]
-          F={'en':findfont(['/usr/share/fonts/**/NotoSans-Regular.ttf']),'enb':findfont(['/usr/share/fonts/**/NotoSans-Bold.ttf']),'ar':findfont(['/usr/share/fonts/**/NotoSansArabic-Regular.ttf']),'arb':findfont(['/usr/share/fonts/**/NotoSansArabic-Bold.ttf']),'ja':findfont(['/usr/share/fonts/**/NotoSansCJK-Regular.ttc']),'jab':findfont(['/usr/share/fonts/**/NotoSansCJK-Bold.ttc'])}
-          FO={k:fitz.Font(fontfile=v) for k,v in F.items() if v}
-          GOLD=(0.65,0.49,0.18); DARK=(0.17,0.13,0.09); MUT=(0.48,0.42,0.33); BG=(1,0.984,0.949)
-          def tb(page,rect,text,font,size,color=DARK,align=1):
-              page.insert_textbox(fitz.Rect(rect),text,fontname='f'+str(abs(hash(font))%99999),fontfile=font,fontsize=size,color=color,align=align,lineheight=1.25)
-          def is_lat(tok): return not re.search(r'[\u0600-\u06FF]',tok)
-          def tok_info(tok,size,bold):
-              if is_lat(tok):
-                  k='enb' if bold else 'en'; return tok,F[k],FO[k].text_length(tok,size)
-              k='arb' if bold and F['arb'] else 'ar'; disp=ar(tok); return disp,F[k],FO[k].text_length(disp,size)
-          def tb_ar(page,rect,text,size,color=DARK,bold=False):
-              r=fitz.Rect(rect); words=text.split(); lines=[]; cur=[]; curw=0; space=size*0.32
-              for w in words:
-                  ww=tok_info(w,size,bold)[2]
-                  if cur and curw+space+ww>r.width: lines.append(cur); cur=[w]; curw=ww
-                  else: curw=curw+space+ww if cur else ww; cur.append(w)
-              if cur: lines.append(cur)
-              y=r.y0+size
-              for line in lines:
-                  infos=[tok_info(w,size,bold) for w in line]; total=sum(i[2] for i in infos)+space*(len(line)-1); x=r.x0+(r.width-total)/2
-                  for disp,font,w in reversed(infos):
-                      page.insert_text((x,y),disp,fontname='f'+str(abs(hash(font))%99999),fontfile=font,fontsize=size,color=color); x+=w+space
-                  y+=size*1.5
-          files=[('Sakura-Beauty-Tokyo-Catalog.pdf','ar','w'),('Sakura-Beauty-Tokyo-Catalog-EN.pdf','en','w'),('Sakura-Beauty-Tokyo-Catalog-JA.pdf','ja','w'),('Sakura-Beauty-Tokyo-Retail-Catalog.pdf','ar','r'),('Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf','en','r'),('Sakura-Beauty-Tokyo-Retail-Catalog-JA.pdf','ja','r')]
-          cover={'ar':'٦٣ منتجاً مختاراً بعناية، واقي شمس وغسولات وأقنعة وعناية بالشعر وغيرها','en':'63 authentic products · Sunscreens, cleansers, masks, hair care & more','ja':'厳選商品63点 · 日焼け止め・洗顔・マスク・ヘアケアなど'}
-          csub={('ar','w'):'توريد وشحن بالجملة من طوكيو، اليابان',('ar','r'):'توريد وشحن بالتجزئة من طوكيو، اليابان',('en','w'):'Wholesale Sourcing & Shipping from Tokyo, Japan',('en','r'):'Retail Sourcing & Shipping from Tokyo, Japan',('ja','w'):'東京からの卸売調達・発送',('ja','r'):'東京からの小売調達・発送'}
-          ctitle={('ar','w'):'منتجات أصلية للطلب بالجملة',('ar','r'):'منتجات أصلية للطلب بالتجزئة',('en','w'):'Authentic Products, Wholesale',('en','r'):'Authentic Products, Retail',('ja','w'):'厳選商品（卸売）',('ja','r'):'厳選商品（小売）'}
-          cdesc={('ar','w'):'توريد وشحن منتجات التجميل والعناية الأصلية بالجملة من طوكيو، اليابان إلى جميع الدول العربية وخارجها.',('ar','r'):'توريد وشحن منتجات التجميل والعناية الأصلية بالتجزئة من طوكيو، اليابان إلى جميع الدول العربية وخارجها.',('en','w'):'Wholesale sourcing and shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond.',('en','r'):'Retail sourcing and shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond.',('ja','w'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を卸売でお届けします。',('ja','r'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を小売でお届けします。'}
-          os.makedirs('preview3',exist_ok=True)
-          for fn,lang,kind in files:
-              path='catalogs/'+fn; d=fitz.open(path); cp=d[0]; print('SIZEIN',fn,os.path.getsize(path))
-              pix=cp.get_pixmap(dpi=150); img=Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGB'); dr=ImageDraw.Draw(img); sc=150/72
-              for rect in [(35,278,560,462),(60,620,535,762)]: dr.rectangle([rect[0]*sc,rect[1]*sc,rect[2]*sc,rect[3]*sc],fill=(255,251,242))
-              img.save('/tmp/cover.jpg',quality=82)
-              d.insert_page(0,width=595,height=842); np=d[0]; np.insert_image(np.rect,filename='/tmp/cover.jpg')
-              if lang=='ar':
-                  tb_ar(np,(60,288,535,312),csub[(lang,kind)],12,GOLD)
-                  tb_ar(np,(60,322,535,360),ctitle[(lang,kind)],25,DARK,True)
-                  tb_ar(np,(80,368,515,412),cdesc[(lang,kind)],11.5,MUT)
-                  tb_ar(np,(60,420,535,448),cover[lang],11.5,GOLD)
-              else:
-                  tb(np,(60,288,535,312),csub[(lang,kind)],F[lang],12,GOLD)
-                  tb(np,(60,322,535,360),ctitle[(lang,kind)],F[lang+'b'] or F[lang],25,DARK)
-                  tb(np,(80,368,515,412),cdesc[(lang,kind)],F[lang],11.5,MUT)
-                  tb(np,(60,420,535,448),cover[lang],F[lang],11.5,GOLD)
-              np.draw_rect(fitz.Rect(70,660,525,762),color=BG,fill=BG)
-              tb(np,(110,694,485,714),'@sakurabeautyjp · +81 70-9310-1661',F['en'],10,MUT)
-              catline={('ar','w'):'كتالوج الجملة 2026 JP-001 – JP-063',('ar','r'):'كتالوج التجزئة 2026 JP-001 – JP-063',('en','w'):'WHOLESALE CATALOG · 2026 · JP-001 – JP-063',('en','r'):'RETAIL CATALOG · 2026 · JP-001 – JP-063',('ja','w'):'卸売カタログ · 2026 · JP-001 – JP-063',('ja','r'):'小売カタログ · 2026 · JP-001 – JP-063'}[(lang,kind)]
-              if lang=='ar': tb_ar(np,(110,722,485,742),catline,9,MUT)
-              else: tb(np,(110,722,485,742),catline,F[lang],9,MUT)
-              np.draw_rect(fitz.Rect(0,784,595,842),color=BG,fill=BG)
-              if lang=='ar': tb_ar(np,(34,790,561,808),'واتساب للأعمال: +81 70-9310-1661 | صفحة 1 من 17',9,MUT)
-              elif lang=='ja': tb(np,(34,790,561,808),'WhatsApp Business: +81 70-9310-1661 · 1 / 17 ページ',F['ja'],9,MUT)
-              else: tb(np,(34,790,561,808),'WhatsApp Business: +81 70-9310-1661 · Page 1 of 17',F['en'],9,MUT)
-              tb(np,(34,810,561,830),'JP-001 – JP-063 · Sakura Beauty Tokyo',F['en'],8.5,MUT)
-              d.delete_page(1)
-              try: d.subset_fonts()
-              except Exception as e: print('SUBSETFAIL',e)
-              d.save('/tmp/out.pdf',garbage=4,deflate=True,clean=True); d.close(); shutil.move('/tmp/out.pdf',path)
-              d2=fitz.open(path); alltext=''.join(pg.get_text() for pg in d2); nptext=d2[13].get_text()
-              print('VERIFY',fn,'size',os.path.getsize(path),'pages',len(d2),'codes',[c in alltext for c in ['JP-061','JP-062','JP-063']],'cover63','63' in d2[0].get_text(),'newpage24','24' in nptext,'price_symbols',bool(re.search(r'[¥$€]',nptext)))
-              d2[0].get_pixmap(dpi=100).save(f'preview3/{lang}-{kind}-p1.png')
-          shutil.copy('catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/sakura-beauty-wholesale-catalog.pdf')
-          shutil.copy('catalogs/Sakura-Beauty-Tokyo-Retail-Catalog.pdf','catalogs/sakura-beauty-retail-catalog.pdf')
+          import fitz,os,glob,re
+          for f in sorted(glob.glob('catalogs/*.pdf')):
+              d=fitz.open(f); t=''.join(p.get_text() for p in d)
+              print('FINAL',f,os.path.getsize(f),'pages',len(d),'codes',[c in t for c in ['JP-061','JP-062','JP-063']],'cover63','63' in d[0].get_text())
           s=open('index.html',encoding='utf-8').read()
           for a in ['63 products','17 pages','63点','17ページ','v=1354','60 products','16 pages','60点','16ページ','v=1353']:
               print('INDEXCHECK',a,s.count(a))
           PY
           git config user.name catalog63; git config user.email catalog63@users.noreply.github.com
-          git add catalogs preview3; git commit -m 'Fix and compress catalogs (branch preview)' || true; git push
+          rm -rf preview preview2 preview3 .github/workflows/catalog63.yml .github/workflows/catalog-fix.yml
+          git add -A; git commit -m 'Clean preview files' || true; git push
