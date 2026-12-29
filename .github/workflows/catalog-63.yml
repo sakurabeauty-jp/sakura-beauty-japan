@@ -9,29 +9,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect3
+      - name: Preview
         run: |
-          pip install -q pymupdf pillow
+          pip install -q pymupdf
           python3 - <<'PY'
-          import re,os
+          import os,re
           import fitz
-          files=['Sakura-Beauty-Tokyo-Catalog.pdf','Sakura-Beauty-Tokyo-Catalog-EN.pdf','Sakura-Beauty-Tokyo-Catalog-JA.pdf','Sakura-Beauty-Tokyo-Retail-Catalog.pdf','Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf','Sakura-Beauty-Tokyo-Retail-Catalog-JA.pdf']
-          for fn in files:
-              d=fitz.open('catalogs/'+fn); print('==',fn)
-              for n,p in enumerate(d):
-                  t=' '.join(p.get_text().split())
-                  for m in re.finditer(r'(?<!JP-)(?<!\d)60(?!\d)|sixty|ستون|ستين|٦٠|60\s*点|60\s*商品',t,re.I):
-                      print('60CTX p',n+1,repr(t[max(0,m.start()-90):m.end()+90]))
-              print('P2',repr(' '.join(d[1].get_text().split())[:1200]))
-              print('P13',repr(' '.join(d[12].get_text().split())[:2200]))
-              print('FOOTERS',[repr(' '.join(d[i].get_text().split())[-160:]) for i in [1,12,13,15]])
-              print('DRAW p13',[( [round(x) for x in dr['rect']],dr.get('fill'),dr.get('color')) for dr in d[12].get_drawings()][:25])
-              print('IMGS p13',[( [round(x) for x in im[:4]]) for im in d[12].get_image_info()])
+          os.makedirs('preview',exist_ok=True)
+          for fn,tag in [('Sakura-Beauty-Tokyo-Catalog.pdf','ar-w'),('Sakura-Beauty-Tokyo-Catalog-EN.pdf','en-w'),('Sakura-Beauty-Tokyo-Catalog-JA.pdf','ja-w'),('Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf','en-r')]:
+              d=fitz.open('catalogs/'+fn)
+              for i in [0,1,12,13]:
+                  d[i].get_pixmap(dpi=100).save(f'preview/{tag}-p{i+1}.png')
+              print(tag,'P13',repr(' '.join(d[12].get_text().split())[:1800]))
+              print(tag,'FOOT',[repr(' '.join(d[i].get_text().split())[-120:]) for i in [1,12,13,15]])
           s=open('index.html',encoding='utf-8').read()
           for code in ['JP-061','JP-062','JP-063']:
-              i=s.find(code); print('PROD',s[i-20:i+700].replace(chr(10),' '))
-          for key in ['أوتينا ماتوماج','فوجيكو بون بون','فوجيكو ديكو']:
-              for m in list(re.finditer(re.escape(key),s))[:4]:
-                  print('DICT',repr(s[m.start()-80:m.start()+420].replace(chr(10),' ')))
-          print('IMGS061',[x for x in sorted(os.listdir('images')) if any(c in x for c in ['061','062','063'])])
+              i=s.find(code); print('PROD',s[i:i+650].replace(chr(10),' '))
+          print('IMGFILES',[x for x in sorted(os.listdir('images')) if any(c in x for c in ['061','062','063'])])
           PY
+          git config user.name catalog63; git config user.email catalog63@users.noreply.github.com
+          git add preview; git commit -m 'Preview catalog pages' || true; git push
