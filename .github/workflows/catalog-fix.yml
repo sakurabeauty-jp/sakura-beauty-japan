@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: FixCover2
+      - name: FixCover3
         run: |
           pip install -q pymupdf pillow arabic-reshaper python-bidi
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk >/dev/null
@@ -55,11 +55,11 @@ jobs:
           cdesc={('ar','w'):'توريد وشحن منتجات التجميل والعناية الأصلية بالجملة من طوكيو، اليابان إلى جميع الدول العربية وخارجها.',('ar','r'):'توريد وشحن منتجات التجميل والعناية الأصلية بالتجزئة من طوكيو، اليابان إلى جميع الدول العربية وخارجها.',('en','w'):'Wholesale sourcing and shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond.',('en','r'):'Retail sourcing and shipping of authentic beauty and care products from Tokyo, Japan to all Arab countries and beyond.',('ja','w'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を卸売でお届けします。',('ja','r'):'東京からアラブ諸国をはじめ世界へ、厳選美容・ケア商品を小売でお届けします。'}
           os.makedirs('preview3',exist_ok=True)
           for fn,lang,kind in files:
-              path='catalogs/'+fn; d=fitz.open(path); cp=d[0]
-              pix=cp.get_pixmap(dpi=180); img=Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGB'); dr=ImageDraw.Draw(img); sc=180/72
+              path='catalogs/'+fn; d=fitz.open(path); cp=d[0]; print('SIZEIN',fn,os.path.getsize(path))
+              pix=cp.get_pixmap(dpi=150); img=Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGB'); dr=ImageDraw.Draw(img); sc=150/72
               for rect in [(35,278,560,462),(90,708,505,758)]: dr.rectangle([rect[0]*sc,rect[1]*sc,rect[2]*sc,rect[3]*sc],fill=(255,251,242))
-              img.save('/tmp/cover.png')
-              d.insert_page(0,width=595,height=842); np=d[0]; np.insert_image(np.rect,filename='/tmp/cover.png')
+              img.save('/tmp/cover.jpg',quality=82)
+              d.insert_page(0,width=595,height=842); np=d[0]; np.insert_image(np.rect,filename='/tmp/cover.jpg')
               if lang=='ar':
                   tb_ar(np,(60,288,535,312),csub[(lang,kind)],12,GOLD)
                   tb_ar(np,(60,322,535,360),ctitle[(lang,kind)],25,DARK,True)
@@ -78,9 +78,12 @@ jobs:
               elif lang=='ja': tb(np,(34,790,561,808),'WhatsApp Business: +81 70-9310-1661 · 1 / 17 ページ',F['ja'],9,MUT)
               else: tb(np,(34,790,561,808),'WhatsApp Business: +81 70-9310-1661 · Page 1 of 17',F['en'],9,MUT)
               tb(np,(34,810,561,830),'JP-001 – JP-063 · Sakura Beauty Tokyo',F['en'],8.5,MUT)
-              d.delete_page(1); d.saveIncr(); d.close()
+              d.delete_page(1)
+              try: d.subset_fonts()
+              except Exception as e: print('SUBSETFAIL',e)
+              d.save('/tmp/out.pdf',garbage=4,deflate=True,clean=True); d.close(); shutil.move('/tmp/out.pdf',path)
               d2=fitz.open(path); alltext=''.join(pg.get_text() for pg in d2); nptext=d2[13].get_text()
-              print('VERIFY',fn,'pages',len(d2),'codes',[c in alltext for c in ['JP-061','JP-062','JP-063']],'cover63','63' in d2[0].get_text(),'newpage24','24' in nptext,'price_symbols',bool(re.search(r'[¥$€]',nptext)))
+              print('VERIFY',fn,'size',os.path.getsize(path),'pages',len(d2),'codes',[c in alltext for c in ['JP-061','JP-062','JP-063']],'cover63','63' in d2[0].get_text(),'newpage24','24' in nptext,'price_symbols',bool(re.search(r'[¥$€]',nptext)))
               d2[0].get_pixmap(dpi=100).save(f'preview3/{lang}-{kind}-p1.png')
           shutil.copy('catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/sakura-beauty-wholesale-catalog.pdf')
           shutil.copy('catalogs/Sakura-Beauty-Tokyo-Retail-Catalog.pdf','catalogs/sakura-beauty-retail-catalog.pdf')
@@ -89,4 +92,4 @@ jobs:
               print('INDEXCHECK',a,s.count(a))
           PY
           git config user.name catalog63; git config user.email catalog63@users.noreply.github.com
-          git add catalogs preview3; git commit -m 'Fix catalog covers (branch preview)' || true; git push
+          git add catalogs preview3; git commit -m 'Fix and compress catalogs (branch preview)' || true; git push
