@@ -1,6 +1,8 @@
 name: catalogfix
 on:
-  workflow_dispatch:
+  push:
+    branches: [catalog-63]
+    paths: ['.github/workflows/catalog-fix.yml']
 permissions:
   contents: write
 jobs:
@@ -71,7 +73,6 @@ jobs:
               catline={('ar','w'):'كتالوج الجملة 2026 JP-001 – JP-063',('ar','r'):'كتالوج التجزئة 2026 JP-001 – JP-063',('en','w'):'WHOLESALE CATALOG · 2026 · JP-001 – JP-063',('en','r'):'RETAIL CATALOG · 2026 · JP-001 – JP-063',('ja','w'):'卸売カタログ · 2026 · JP-001 – JP-063',('ja','r'):'小売カタログ · 2026 · JP-001 – JP-063'}[(lang,kind)]
               if lang=='ar': tb_ar(np,(110,732,485,750),catline,9,MUT)
               else: tb(np,(110,732,485,750),catline,F[lang],9,MUT)
-              # footer on new cover
               np.draw_rect(fitz.Rect(0,784,595,842),color=BG,fill=BG)
               if lang=='ar': tb_ar(np,(34,790,561,808),'واتساب للأعمال: +81 70-9310-1661 | صفحة 1 من 17',9,MUT)
               elif lang=='ja': tb(np,(34,790,561,808),'WhatsApp Business: +81 70-9310-1661 · 1 / 17 ページ',F['ja'],9,MUT)
@@ -79,7 +80,7 @@ jobs:
               tb(np,(34,810,561,830),'JP-001 – JP-063 · Sakura Beauty Tokyo',F['en'],8.5,MUT)
               d.delete_page(1); d.saveIncr(); d.close()
               d2=fitz.open(path); alltext=''.join(pg.get_text() for pg in d2); nptext=d2[13].get_text()
-              print('VERIFY',fn,'pages',len(d2),'codes',[c in alltext for c in ['JP-061','JP-062','JP-063']],'cover63','63' in d2[0].get_text(),'newpage_min24','24' in nptext,'price_symbols',bool(re.search(r'[¥$€]',nptext)))
+              print('VERIFY',fn,'pages',len(d2),'codes',[c in alltext for c in ['JP-061','JP-062','JP-063']],'cover63','63' in d2[0].get_text(),'newpage24','24' in nptext,'price_symbols',bool(re.search(r'[¥$€]',nptext)))
               d2[0].get_pixmap(dpi=100).save(f'preview3/{lang}-{kind}-p1.png')
           shutil.copy('catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/sakura-beauty-wholesale-catalog.pdf')
           shutil.copy('catalogs/Sakura-Beauty-Tokyo-Retail-Catalog.pdf','catalogs/sakura-beauty-retail-catalog.pdf')
