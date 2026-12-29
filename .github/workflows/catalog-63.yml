@@ -1,6 +1,5 @@
 name: catalog63
 on:
-  workflow_dispatch:
   push:
     branches: [catalog-63]
 permissions:
@@ -10,38 +9,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect
+      - name: Inspect2
         run: |
-          pip install -q pypdf pymupdf pillow reportlab arabic-reshaper python-bidi
+          pip install -q pymupdf pillow
           python3 - <<'PY'
-          import re,os,glob,shutil
-          from pypdf import PdfReader
+          import re,os,glob,shutil,json
           import fitz
-          from PIL import Image
           shutil.rmtree('.github/workflows/catalog63.yml',ignore_errors=True)
           s=open('index.html',encoding='utf-8').read()
-          print('INDEX len',len(s))
-          for pat in [r'1353',r'JP-06[0-3]',r'Fujiko',r'Utena',r'Matomage',r'Deko',r'catalogs/[^"\' ]+']:
-              ms=list(re.finditer(pat,s,re.I))
-              print('PAT',pat,'count',len(ms))
-              for m in ms[:14]:
-                  print(repr(s[max(0,m.start()-180):m.end()+240].replace(chr(10),' '))[:560])
+          i=s.find('data-catalog'); print('CATALOGJS',s[i-500:i+1500].replace(chr(10),' '))
           for f in sorted(glob.glob('catalogs/*.pdf')):
-              r=PdfReader(f); print('PDF',f,'pages',len(r.pages),'box',r.pages[0].mediabox)
-              for i,p in enumerate(r.pages):
-                  t=p.extract_text() or ''
-                  if i<2 or i>=len(r.pages)-2:
-                      print('---',f,'page',i+1,'chars',len(t)); print(t[:3200])
-          for f in sorted(glob.glob('images/*06[1-3]*')):
-              print('IMG',f,Image.open(f).size)
-          print('IMAGES tail',sorted(os.listdir('images'))[-15:])
-          os.makedirs('preview',exist_ok=True)
-          for f in ['catalogs/Sakura-Beauty-Tokyo-Catalog-EN.pdf','catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf']:
-              d=fitz.open(f); base=os.path.basename(f)[:-4]
-              for i in sorted(set([0,1,len(d)-2,len(d)-1])):
-                  d[i].get_pixmap(dpi=110).save(f'preview/{base}-p{i+1}.png')
+              d=fitz.open(f); print('PDF',os.path.basename(f),len(d))
+              for n,p in enumerate(d):
+                  t=p.get_text(); codes=re.findall(r'JP-\d{3}',t)
+                  lines=[x.strip() for x in t.splitlines() if x.strip()]
+                  print(n+1,'codes',codes,'first',' | '.join(lines[:3])[:180])
+          for f in ['catalogs/Sakura-Beauty-Tokyo-Catalog-EN.pdf','catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/Sakura-Beauty-Tokyo-Catalog-JA.pdf']:
+              d=fitz.open(f); print('FONTS',f,d[0].get_fonts(),d[2].get_fonts())
+              for pn in [0,1,2,len(d)-3,len(d)-2,len(d)-1]:
+                  print('BLOCKS',os.path.basename(f),'p',pn+1)
+                  for b in d[pn].get_text('dict')['blocks']:
+                      if b['type']==0:
+                          txt=' '.join(sp['text'] for l in b['lines'] for sp in l['spans'])[:140]
+                          sp=b['lines'][0]['spans'][0]
+                          print([round(x) for x in b['bbox']],round(sp['size'],1),sp['font'],hex(sp['color']),repr(txt))
+                      else:
+                          print('IMG',[round(x) for x in b['bbox']],b.get('width'),b.get('height'))
+          print('IMAGES',[x for x in sorted(os.listdir('images')) if '06' in x])
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preview
-          path: preview/
