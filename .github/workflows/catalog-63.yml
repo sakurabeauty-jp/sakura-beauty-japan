@@ -9,31 +9,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect2
+      - name: Inspect3
         run: |
           pip install -q pymupdf pillow
           python3 - <<'PY'
-          import re,os,glob,shutil,json
+          import re,os
           import fitz
-          shutil.rmtree('.github/workflows/catalog63.yml',ignore_errors=True)
-          s=open('index.html',encoding='utf-8').read()
-          i=s.find('data-catalog'); print('CATALOGJS',s[i-500:i+1500].replace(chr(10),' '))
-          for f in sorted(glob.glob('catalogs/*.pdf')):
-              d=fitz.open(f); print('PDF',os.path.basename(f),len(d))
+          files=['Sakura-Beauty-Tokyo-Catalog.pdf','Sakura-Beauty-Tokyo-Catalog-EN.pdf','Sakura-Beauty-Tokyo-Catalog-JA.pdf','Sakura-Beauty-Tokyo-Retail-Catalog.pdf','Sakura-Beauty-Tokyo-Retail-Catalog-EN.pdf','Sakura-Beauty-Tokyo-Retail-Catalog-JA.pdf']
+          for fn in files:
+              d=fitz.open('catalogs/'+fn); print('==',fn)
               for n,p in enumerate(d):
-                  t=p.get_text(); codes=re.findall(r'JP-\d{3}',t)
-                  lines=[x.strip() for x in t.splitlines() if x.strip()]
-                  print(n+1,'codes',codes,'first',' | '.join(lines[:3])[:180])
-          for f in ['catalogs/Sakura-Beauty-Tokyo-Catalog-EN.pdf','catalogs/Sakura-Beauty-Tokyo-Catalog.pdf','catalogs/Sakura-Beauty-Tokyo-Catalog-JA.pdf']:
-              d=fitz.open(f); print('FONTS',f,d[0].get_fonts(),d[2].get_fonts())
-              for pn in [0,1,2,len(d)-3,len(d)-2,len(d)-1]:
-                  print('BLOCKS',os.path.basename(f),'p',pn+1)
-                  for b in d[pn].get_text('dict')['blocks']:
-                      if b['type']==0:
-                          txt=' '.join(sp['text'] for l in b['lines'] for sp in l['spans'])[:140]
-                          sp=b['lines'][0]['spans'][0]
-                          print([round(x) for x in b['bbox']],round(sp['size'],1),sp['font'],hex(sp['color']),repr(txt))
-                      else:
-                          print('IMG',[round(x) for x in b['bbox']],b.get('width'),b.get('height'))
-          print('IMAGES',[x for x in sorted(os.listdir('images')) if '06' in x])
+                  t=' '.join(p.get_text().split())
+                  for m in re.finditer(r'(?<!JP-)(?<!\d)60(?!\d)|sixty|ستون|ستين|٦٠|60\s*点|60\s*商品',t,re.I):
+                      print('60CTX p',n+1,repr(t[max(0,m.start()-90):m.end()+90]))
+              print('P2',repr(' '.join(d[1].get_text().split())[:1200]))
+              print('P13',repr(' '.join(d[12].get_text().split())[:2200]))
+              print('FOOTERS',[repr(' '.join(d[i].get_text().split())[-160:]) for i in [1,12,13,15]])
+              print('DRAW p13',[( [round(x) for x in dr['rect']],dr.get('fill'),dr.get('color')) for dr in d[12].get_drawings()][:25])
+              print('IMGS p13',[( [round(x) for x in im[:4]]) for im in d[12].get_image_info()])
+          s=open('index.html',encoding='utf-8').read()
+          for code in ['JP-061','JP-062','JP-063']:
+              i=s.find(code); print('PROD',s[i-20:i+700].replace(chr(10),' '))
+          for key in ['أوتينا ماتوماج','فوجيكو بون بون','فوجيكو ديكو']:
+              for m in list(re.finditer(re.escape(key),s))[:4]:
+                  print('DICT',repr(s[m.start()-80:m.start()+420].replace(chr(10),' ')))
+          print('IMGS061',[x for x in sorted(os.listdir('images')) if any(c in x for c in ['061','062','063'])])
           PY
