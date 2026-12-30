@@ -1,0 +1,27 @@
+name: Fix product counter to 63
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update counter and remove this workflow
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = '<div class="result-count" id="resultCount" aria-live="polite"><strong>60</strong>'
+          new = '<div class="result-count" id="resultCount" aria-live="polite"><strong>63</strong>'
+          assert s.count(old) == 1, s.count(old)
+          p.write_text(s.replace(old, new), encoding='utf-8')
+          PY
+          rm .github/workflows/fix-counter-63.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/fix-counter-63.yml
+          git commit -m "Fix product counter from 60 to 63"
+          git push
